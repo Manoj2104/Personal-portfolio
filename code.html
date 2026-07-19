@@ -1,0 +1,1638 @@
+<!DOCTYPE html>
+
+<html class="scroll-smooth" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>MANOJ S | Cinematic Data Intelligence</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@100;200;300;400;500;600;700;800;900&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                "primary-fixed-dim": "#c3c0ff",
+                "on-tertiary-fixed": "#001e2c",
+                "primary": "#4f46e5",
+                "on-primary-fixed": "#0f0069",
+                "on-primary": "#ffffff",
+                "surface": "#fcf8ff",
+                "on-error-container": "#93000a",
+                "on-error": "#ffffff",
+                "surface-tint": "#4d44e3",
+                "error-container": "#ffdad6",
+                "surface-bright": "#fcf8ff",
+                "on-background": "#1b1b24",
+                "primary-fixed": "#e2dfff",
+                "background": "#fcf8ff",
+                "inverse-surface": "#302f39",
+                "surface-variant": "#e4e1ee",
+                "secondary-container": "#8a4cfc",
+                "on-tertiary": "#ffffff",
+                "secondary-fixed": "#eaddff",
+                "secondary": "#712ae2",
+                "primary-container": "#4f46e5",
+                "on-surface": "#1b1b24",
+                "outline-variant": "#c7c4d8",
+                "outline": "#777587",
+                "on-secondary-container": "#fffbff",
+                "on-secondary": "#ffffff",
+                "on-surface-variant": "#464555",
+                "tertiary-fixed-dim": "#7bd0ff",
+                "surface-container-high": "#eae6f4",
+                "tertiary-container": "#00678c",
+                "tertiary": "#004e6b",
+                "inverse-on-surface": "#f3effc",
+                "surface-container-highest": "#e4e1ee",
+                "secondary-fixed-dim": "#d2bbff",
+                "surface-container": "#f0ecf9",
+                "surface-dim": "#dcd8e5",
+                "on-tertiary-fixed-variant": "#004c69",
+                "on-secondary-fixed": "#25005a",
+                "on-secondary-fixed-variant": "#5a00c6",
+                "on-primary-fixed-variant": "#3323cc",
+                "inverse-primary": "#c3c0ff",
+                "surface-container-lowest": "#ffffff",
+                "on-primary-container": "#dad7ff",
+                "on-tertiary-container": "#b2e1ff",
+                "error": "#ba1a1a",
+                "surface-container-low": "#f5f2ff",
+                "tertiary-fixed": "#c4e7ff"
+            },
+            "borderRadius": {
+                "DEFAULT": "2rem",
+                "lg": "2rem",
+                "xl": "3rem",
+                "full": "9999px"
+            },
+            "spacing": {
+                "gutter": "32px",
+                "section-gap": "160px",
+                "margin-desktop": "80px",
+                "margin-mobile": "24px",
+                "container-max": "1440px"
+            },
+            "fontFamily": {
+                "label-caps": ["Inter"],
+                "display-xl": ["Inter"],
+                "body-lg": ["Inter"],
+                "display-lg": ["Inter"],
+                "body-md": ["Inter"],
+                "headline-lg-mobile": ["Inter"],
+                "headline-lg": ["Inter"]
+            },
+            "fontSize": {
+                "label-caps": ["12px", {"lineHeight": "16px", "letterSpacing": "0.1em", "fontWeight": "600"}],
+                "display-xl": ["120px", {"lineHeight": "110px", "letterSpacing": "-0.04em", "fontWeight": "800"}],
+                "body-lg": ["18px", {"lineHeight": "28px", "letterSpacing": "0em", "fontWeight": "400"}],
+                "display-lg": ["80px", {"lineHeight": "88px", "letterSpacing": "-0.03em", "fontWeight": "800"}],
+                "body-md": ["16px", {"lineHeight": "24px", "letterSpacing": "0em", "fontWeight": "400"}],
+                "headline-lg-mobile": ["32px", {"lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                "headline-lg": ["48px", {"lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "700"}]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        body { background-color: #fcf8ff; color: #1b1b24; overflow-x: hidden; cursor: none; scroll-behavior: smooth; }
+        .glass-panel { background: rgba(255, 255, 255, 0.7); backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.5); }
+        .mouse-follower { width: 20px; height: 20px; background: rgba(79, 70, 229, 0.25); border: 2px solid rgba(79, 70, 229, 0.5); border-radius: 50%; position: fixed; pointer-events: none; z-index: 9999; transition: transform 0.15s ease-out; }
+
+        /* Reveal animation system */
+        .reveal {
+          opacity: 0;
+          transform: translateY(40px);
+          filter: blur(6px);
+          transition: opacity 0.75s cubic-bezier(0.16, 1, 0.3, 1),
+                      transform 0.75s cubic-bezier(0.16, 1, 0.3, 1),
+                      filter 0.75s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .reveal.active { opacity: 1; filter: blur(0); transform: translateY(0); }
+        .reveal.delay-50  { transition-delay: 0.05s; }
+        .reveal.delay-100 { transition-delay: 0.1s; }
+        .reveal.delay-150 { transition-delay: 0.15s; }
+        .reveal.delay-200 { transition-delay: 0.2s; }
+        .reveal.delay-300 { transition-delay: 0.3s; }
+        .reveal.delay-400 { transition-delay: 0.4s; }
+        .reveal.delay-500 { transition-delay: 0.5s; }
+
+        /* Reveal from left/right */
+        .reveal-left  { opacity: 0; transform: translateX(-50px); filter: blur(6px); transition: opacity 0.8s cubic-bezier(0.16,1,0.3,1), transform 0.8s cubic-bezier(0.16,1,0.3,1), filter 0.8s cubic-bezier(0.16,1,0.3,1); }
+        .reveal-right { opacity: 0; transform: translateX(50px);  filter: blur(6px); transition: opacity 0.8s cubic-bezier(0.16,1,0.3,1), transform 0.8s cubic-bezier(0.16,1,0.3,1), filter 0.8s cubic-bezier(0.16,1,0.3,1); }
+        .reveal-left.active, .reveal-right.active { opacity: 1; transform: translateX(0); filter: blur(0); }
+        .reveal-scale { opacity: 0; transform: scale(0.9); transition: opacity 0.7s cubic-bezier(0.16,1,0.3,1), transform 0.7s cubic-bezier(0.16,1,0.3,1); }
+        .reveal-scale.active { opacity: 1; transform: scale(1); }
+
+        .perspective-card { transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); transform-style: preserve-3d; }
+        .marquee-track { display: flex; width: max-content; animation: marquee 30s linear infinite; }
+        @keyframes marquee { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+        .floating-bubble { animation: float 6s ease-in-out infinite; }
+        @keyframes float { 0%, 100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-20px) rotate(2deg); } }
+        .gradient-border-animated { border: 2px solid transparent; background-image: linear-gradient(var(--surface), var(--surface)), linear-gradient(135deg, #4f46e5, #712ae2); background-origin: border-box; background-clip: padding-box, border-box; }
+        .timeline-line { background: linear-gradient(to bottom, #4f46e5 0%, transparent 100%); }
+
+        /* Hero Premium Typography */
+        .hero-name {
+          font-size: clamp(56px, 10vw, 130px);
+          font-weight: 900;
+          line-height: 1;
+          letter-spacing: -0.04em;
+          color: #ffffff;
+          background: linear-gradient(135deg, #ffffff 0%, #c3c0ff 50%, #ffffff 100%);
+          -webkit-background-clip: text;
+          -webkit-text-fill-color: transparent;
+          background-clip: text;
+        }
+        .hero-roles {
+          font-size: clamp(16px, 2vw, 28px);
+          font-weight: 600;
+          color: rgba(195, 192, 255, 0.9);
+          letter-spacing: 0.02em;
+        }
+        .hero-desc {
+          font-size: clamp(16px, 1.5vw, 20px);
+          font-weight: 400;
+          color: rgba(255,255,255,0.75);
+          max-width: 680px;
+          line-height: 1.7;
+        }
+        .hero-body {
+          font-size: clamp(14px, 1.2vw, 17px);
+          color: rgba(255,255,255,0.55);
+          max-width: 640px;
+          line-height: 1.75;
+        }
+        /* Tech Pills */
+        .tech-pill {
+          padding: 8px 20px;
+          border-radius: 9999px;
+          background: rgba(255,255,255,0.08);
+          backdrop-filter: blur(12px);
+          border: 1px solid rgba(195, 192, 255, 0.3);
+          color: rgba(255,255,255,0.85);
+          font-size: 13px;
+          font-weight: 600;
+          letter-spacing: 0.06em;
+          transition: all 0.3s ease;
+          white-space: nowrap;
+        }
+        .tech-pill:hover {
+          background: rgba(79, 70, 229, 0.3);
+          border-color: rgba(195, 192, 255, 0.7);
+          color: #fff;
+          transform: translateY(-2px);
+          box-shadow: 0 8px 24px rgba(79, 70, 229, 0.3);
+        }
+        /* Custom styling for tech pills inside light cards (gh-card) */
+        .gh-card .tech-pill {
+          background: rgba(79, 70, 229, 0.06);
+          border: 1px solid rgba(79, 70, 229, 0.15);
+          color: rgba(79, 70, 229, 0.85);
+        }
+        .gh-card .tech-pill:hover {
+          background: rgba(79, 70, 229, 0.9);
+          border-color: rgba(79, 70, 229, 0.9);
+          color: #ffffff;
+          box-shadow: 0 8px 20px rgba(79, 70, 229, 0.2);
+        }
+        /* CTA Buttons */
+        .btn-primary-hero {
+          padding: 18px 44px;
+          border-radius: 9999px;
+          background: linear-gradient(135deg, #4f46e5, #712ae2);
+          color: #fff;
+          font-size: 13px;
+          font-weight: 700;
+          letter-spacing: 0.1em;
+          text-transform: uppercase;
+          border: none;
+          cursor: pointer;
+          transition: all 0.3s ease;
+          box-shadow: 0 8px 32px rgba(79,70,229,0.5);
+          position: relative;
+          overflow: hidden;
+        }
+        .btn-primary-hero::before {
+          content: '';
+          position: absolute;
+          inset: 0;
+          background: linear-gradient(135deg, #6366f1, #8b5cf6);
+          opacity: 0;
+          transition: opacity 0.3s;
+          border-radius: 9999px;
+        }
+        .btn-primary-hero:hover::before { opacity: 1; }
+        .btn-primary-hero:hover { transform: translateY(-3px); box-shadow: 0 16px 48px rgba(79,70,229,0.6); }
+        .btn-secondary-hero {
+          padding: 16px 44px;
+          border-radius: 9999px;
+          background: rgba(255,255,255,0.05);
+          color: #fff;
+          font-size: 13px;
+          font-weight: 700;
+          letter-spacing: 0.1em;
+          text-transform: uppercase;
+          border: 1.5px solid rgba(195,192,255,0.4);
+          cursor: pointer;
+          backdrop-filter: blur(12px);
+          transition: all 0.3s ease;
+        }
+        .btn-secondary-hero:hover { background: rgba(79,70,229,0.2); border-color: rgba(195,192,255,0.8); transform: translateY(-3px); box-shadow: 0 12px 36px rgba(79,70,229,0.25); }
+
+        /* Hero fade-in animations */
+        @keyframes fadeInUp {
+          from { opacity: 0; transform: translateY(40px); filter: blur(8px); }
+          to { opacity: 1; transform: translateY(0); filter: blur(0); }
+        }
+        @keyframes fadeInScale {
+          from { opacity: 0; transform: scale(0.92); }
+          to { opacity: 1; transform: scale(1); }
+        }
+        .hero-anim-1 { animation: fadeInUp 1s cubic-bezier(0.16,1,0.3,1) 0.1s both; }
+        .hero-anim-2 { animation: fadeInUp 1s cubic-bezier(0.16,1,0.3,1) 0.35s both; }
+        .hero-anim-3 { animation: fadeInUp 1s cubic-bezier(0.16,1,0.3,1) 0.55s both; }
+        .hero-anim-4 { animation: fadeInUp 1s cubic-bezier(0.16,1,0.3,1) 0.7s both; }
+        .hero-anim-5 { animation: fadeInScale 0.9s cubic-bezier(0.16,1,0.3,1) 0.9s both; }
+        .hero-anim-6 { animation: fadeInUp 1s cubic-bezier(0.16,1,0.3,1) 1.1s both; }
+
+        /* Divider dot */
+        .role-dot { color: rgba(195,192,255,0.5); margin: 0 10px; }
+
+        /* GitHub project cards */
+        .gh-card {
+          background: rgba(255,255,255,0.6);
+          backdrop-filter: blur(20px);
+          border: 1px solid rgba(195,192,255,0.3);
+          border-radius: 1.5rem;
+          padding: 2rem;
+          transition: all 0.35s cubic-bezier(0.16,1,0.3,1);
+          display: flex;
+          flex-direction: column;
+          gap: 0.75rem;
+          text-decoration: none;
+          color: inherit;
+        }
+        .gh-card:hover {
+          transform: translateY(-8px);
+          border-color: rgba(79,70,229,0.5);
+          box-shadow: 0 20px 60px rgba(79,70,229,0.15);
+          background: rgba(255,255,255,0.8);
+        }
+        .lang-dot { width: 12px; height: 12px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
+        /* Custom Accordion Details Styling */
+        details summary::-webkit-details-marker { display: none; }
+        details summary { list-style: none; outline: none; }
+        details summary span { transition: transform 0.3s ease; }
+
+        /* Premium Subtle Section Gradient Animation */
+        .animated-gradient-bg {
+          background: linear-gradient(-45deg, #fcf8ff, #f3effc, #eae6f4, #f5f2ff);
+          background-size: 300% 300%;
+          animation: gradientShift 10s ease infinite;
+        }
+        @keyframes gradientShift {
+          0% { background-position: 0% 50%; }
+          50% { background-position: 100% 50%; }
+          100% { background-position: 0% 50%; }
+        }
+
+        /* Hide custom cursor and restore native pointer on touch/mobile devices */
+        @media (max-width: 768px), (pointer: coarse) {
+          #cursor { display: none !important; }
+          body { cursor: auto !important; }
+        }
+
+        /* Responsive Section Gaps for compact mobile view */
+        .py-section-gap {
+          padding-top: 64px !important;
+          padding-bottom: 64px !important;
+        }
+        @media (min-width: 768px) {
+          .py-section-gap {
+            padding-top: 160px !important;
+            padding-bottom: 160px !important;
+          }
+        }
+
+      /* Hide scrollbars globally for slider containers */
+      .no-scrollbar::-webkit-scrollbar { display: none; }
+      .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+      /* Responsive scroll-indicator display to prevent button collision on short viewports */
+      .scroll-indicator-wrap {
+        display: none !important;
+      }
+      @media (min-width: 768px) and (min-height: 780px) {
+        .scroll-indicator-wrap {
+          display: flex !important;
+        }
+      }
+    </style>
+</head>
+<body class="antialiased">
+<div class="mouse-follower" id="cursor"></div>
+<!-- 0. Navigation -->
+<nav class="fixed top-0 w-full z-[100] h-24 flex items-center px-8 md:px-margin-desktop transition-all duration-500 bg-transparent" id="main-nav">
+<div class="max-w-container-max mx-auto w-full flex justify-between items-center">
+<span class="font-display-lg text-2xl font-black tracking-tighter text-white">M.STUDIO</span>
+<div class="hidden md:flex gap-10">
+<a class="font-label-caps text-white hover:text-primary transition-colors" href="#hero">Start</a>
+<a class="font-label-caps text-white hover:text-primary transition-colors" href="#about">Story</a>
+<a class="font-label-caps text-white hover:text-primary transition-colors" href="#showcase">Works</a>
+<a class="font-label-caps text-white hover:text-primary transition-colors" href="#contact">Contact</a>
+</div>
+<button onclick="document.getElementById('contact').scrollIntoView({behavior:'smooth'})" class="px-5 py-2.5 md:px-8 md:py-3 bg-primary text-on-primary rounded-full font-label-caps hover:scale-105 transition-all shadow-xl magnetic-btn">HIRE ME</button>
+</div>
+</nav>
+<main>
+<!-- 1. Premium Hero -->
+<section class="relative min-h-screen w-full flex flex-col items-center justify-center overflow-hidden" id="hero">
+<!-- STITCH_SHADER_START:ANIMATION_11 class="absolute inset-0 w-full h-full -z-20" -->
+<div class="absolute inset-0 w-full h-full -z-20" style="display:block;">
+<canvas id="shader-canvas-ANIMATION_11" style="display:block;width:100%;height:100%"></canvas>
+<script>
+(function() {
+  const canvas = document.getElementById('shader-canvas-ANIMATION_11');
+
+  // Sync the WebGL drawing-buffer size with the CSS-driven layout size.
+  // This fires on initial layout and whenever the element is resized.
+  function syncSize() {
+    const w = canvas.clientWidth  || 1280;
+    const h = canvas.clientHeight || 720;
+    if (canvas.width !== w || canvas.height !== h) {
+      canvas.width  = w;
+      canvas.height = h;
+    }
+  }
+  if (typeof ResizeObserver !== 'undefined') {
+    new ResizeObserver(syncSize).observe(canvas);
+  }
+  syncSize();
+
+  const gl = canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
+  if (!gl) return;
+  const vs = `attribute vec2 a_position;
+varying vec2 v_texCoord;
+void main() {
+  v_texCoord = a_position * 0.5 + 0.5;
+  gl_Position = vec4(a_position, 0.0, 1.0);
+}`;
+  const fs = `precision highp float;
+uniform float u_time;
+uniform vec2 u_resolution;
+varying vec2 v_texCoord;
+
+void main() {
+    vec2 uv = v_texCoord;
+    float time = u_time * 0.15;
+    
+    // Premium cinematic background - Brighter Indigo to Purple flow (less dark/gloomy)
+    vec3 color1 = vec3(0.08, 0.06, 0.28);  // Rich Indigo-Blue (brighter base)
+    vec3 color2 = vec3(0.38, 0.22, 0.88);  // Vibrant Royal Indigo
+    vec3 color3 = vec3(0.58, 0.28, 0.85);  // Premium Bright Violet
+    vec3 color4 = vec3(0.12, 0.18, 0.42);  // Smooth Mid-tone Teal Blue
+    
+    float n1 = sin(uv.x * 2.0 + time) * cos(uv.y * 1.5 - time * 0.5);
+    float n2 = sin(uv.y * 3.0 - time * 0.8) * cos(uv.x * 2.5 + time * 0.3);
+    float n3 = sin(uv.x * 4.0 - time * 1.2) * sin(uv.y * 4.0 + time * 0.6);
+    
+    float mix1 = smoothstep(-0.8, 0.8, n1);
+    float mix2 = smoothstep(-1.0, 1.0, n2);
+    float mix3 = smoothstep(-0.5, 0.5, n3);
+    
+    vec3 finalColor = mix(color1, color2, mix1);
+    finalColor = mix(finalColor, color3, mix2 * 0.4);
+    finalColor = mix(finalColor, color4, mix3 * 0.3);
+    
+    // Add subtle noise grain
+    float noise = fract(sin(dot(uv.xy, vec2(12.9898, 78.233))) * 43758.5453);
+    finalColor += (noise - 0.5) * 0.02;
+    
+    gl_FragColor = vec4(finalColor, 1.0);
+}`;
+  function cs(type, src) {
+    const s = gl.createShader(type);
+    gl.shaderSource(s, src);
+    gl.compileShader(s);
+    return s;
+  }
+  const prog = gl.createProgram();
+  gl.attachShader(prog, cs(gl.VERTEX_SHADER, vs));
+  gl.attachShader(prog, cs(gl.FRAGMENT_SHADER, fs));
+  gl.linkProgram(prog);
+  gl.useProgram(prog);
+  const buf = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, 1,1]), gl.STATIC_DRAW);
+  const pos = gl.getAttribLocation(prog, 'a_position');
+  gl.enableVertexAttribArray(pos);
+  gl.vertexAttribPointer(pos, 2, gl.FLOAT, false, 0, 0);
+  const uTime = gl.getUniformLocation(prog, 'u_time');
+  const uRes = gl.getUniformLocation(prog, 'u_resolution');
+  const uMouse = gl.getUniformLocation(prog, 'u_mouse');
+
+  // u_mouse is in pixel coordinates matching u_resolution (ShaderToy convention).
+  // Shaders that need normalized coords should use: u_mouse / u_resolution.
+  let mouse = { x: canvas.width / 2, y: canvas.height / 2 };
+  window.addEventListener('mousemove', (event) => {
+    const rect = canvas.getBoundingClientRect();
+    if (rect.width && rect.height) {
+      const nx = (event.clientX - rect.left) / rect.width;
+      const ny = 1.0 - (event.clientY - rect.top) / rect.height;
+      mouse.x = nx * canvas.width;
+      mouse.y = ny * canvas.height;
+    }
+  });
+
+  function render(t) {
+    if (typeof ResizeObserver === 'undefined') syncSize();
+    gl.viewport(0, 0, canvas.width, canvas.height);
+    if (uTime) gl.uniform1f(uTime, t * 0.001);
+    if (uRes) gl.uniform2f(uRes, canvas.width, canvas.height);
+    if (uMouse) gl.uniform2f(uMouse, mouse.x, mouse.y);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    requestAnimationFrame(render);
+  }
+  render(0);
+})();
+</script>
+</div>
+<!-- STITCH_SHADER_END:ANIMATION_11 -->
+<div class="absolute inset-0 bg-gradient-to-b from-black/30 via-black/10 to-surface/80 -z-10"></div>
+<div class="z-10 text-center px-6 md:px-16 w-full max-w-5xl mx-auto flex flex-col items-center">
+  <!-- Name -->
+  <h1 class="hero-name mb-6 hero-anim-1">MANOJ S</h1>
+
+  <!-- Role Titles -->
+  <div class="hero-roles mb-8 hero-anim-2 flex flex-col md:flex-row md:items-center justify-center gap-2 md:gap-0">
+    <span class="whitespace-nowrap text-center">Data Analyst</span>
+    <span class="role-dot hidden md:inline mx-3">•</span>
+    <span class="whitespace-nowrap text-center">Business Intelligence Engineer</span>
+    <span class="role-dot hidden md:inline mx-3">•</span>
+    <span class="whitespace-nowrap text-center">AI Developer</span>
+  </div>
+
+  <!-- Tagline -->
+  <p class="hero-desc mb-5 hero-anim-3">
+    Transforming Complex Data into Actionable Business Intelligence.
+  </p>
+
+  <!-- Description -->
+  <p class="hero-body mb-10 hero-anim-4">
+    I build intelligent dashboards, automate business workflows, and leverage AI to convert raw data into strategic business decisions.
+  </p>
+
+  <!-- Tech Stack Pills -->
+  <div class="flex flex-wrap justify-center gap-3 mb-12 hero-anim-5">
+    <span class="tech-pill">Python</span>
+    <span class="tech-pill">SQL</span>
+    <span class="tech-pill">Power BI</span>
+    <span class="tech-pill">Excel</span>
+    <span class="tech-pill">Machine Learning</span>
+    <span class="tech-pill">GenAI</span>
+  </div>
+
+  <!-- CTA Buttons -->
+  <div class="flex flex-col sm:flex-row justify-center items-center gap-4 w-full px-6 sm:px-0 hero-anim-6">
+    <button class="btn-primary-hero magnetic-btn w-full sm:w-auto text-center" onclick="document.getElementById('showcase').scrollIntoView({behavior:'smooth'})">
+      <span style="position:relative;z-index:1">Explore Projects</span>
+    </button>
+    <a href="https://drive.google.com/file/d/1kz0B0AVTH-9gphl8QyWILeR9OwJeVmdi/view?usp=sharing" class="btn-secondary-hero magnetic-btn w-full sm:w-auto text-center" target="_blank">Download Resume</a>
+  </div>
+</div>
+<div class="absolute inset-0 w-full h-full -z-10 pointer-events-none opacity-30 md:opacity-60" id="threejs-container-ANIMATION_N"></div>
+<script src="https://ajax.googleapis.com/ajax/libs/threejs/r125/three.min.js"></script>
+<script>
+(function() {
+  const container = document.getElementById('threejs-container-ANIMATION_N');
+  if (!container) return;
+  const width = container.clientWidth || window.innerWidth;
+  const height = container.clientHeight || window.innerHeight;
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(75, width / height, 0.1, 1000);
+  const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+  renderer.setSize(width, height);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  container.appendChild(renderer.domElement);
+
+  // Group for the entire dashboard
+  const dashboard = new THREE.Group();
+  scene.add(dashboard);
+
+  // Central Glass Sphere (AI Core)
+  const coreGeom = new THREE.IcosahedronGeometry(1.5, 15);
+  const coreMat = new THREE.MeshPhysicalMaterial({
+    color: 0x4F46E5,
+    metalness: 0.2,
+    roughness: 0.1,
+    transmission: 0.9,
+    transparent: true,
+    opacity: 0.6
+  });
+  const core = new THREE.Mesh(coreGeom, coreMat);
+  dashboard.add(core);
+
+  // Floating Data Rings
+  const rings = [];
+  for(let i=0; i<3; i++) {
+    const ringGeom = new THREE.TorusGeometry(2.5 + i*0.5, 0.02, 16, 100);
+    const ringMat = new THREE.MeshStandardMaterial({ color: 0x38BDF8, transparent: true, opacity: 0.4 });
+    const ring = new THREE.Mesh(ringGeom, ringMat);
+    ring.rotation.x = Math.random() * Math.PI;
+    ring.rotation.y = Math.random() * Math.PI;
+    dashboard.add(ring);
+    rings.push(ring);
+  }
+
+  // Floating Glass Cards (KPIs)
+  const cards = [];
+  const cardColors = [0x4F46E5, 0x7C3AED, 0x38BDF8];
+  for(let i=0; i<4; i++) {
+    const cardGeom = new THREE.BoxGeometry(1.2, 0.8, 0.05);
+    const cardMat = new THREE.MeshPhysicalMaterial({
+      color: 0xffffff,
+      transmission: 0.9,
+      opacity: 0.3,
+      transparent: true
+    });
+    const card = new THREE.Mesh(cardGeom, cardMat);
+    const angle = (i / 4) * Math.PI * 2;
+    card.position.set(Math.cos(angle) * 3, Math.sin(angle) * 3, (Math.random() - 0.5) * 2);
+    dashboard.add(card);
+    cards.push(card);
+  }
+
+  // Lighting
+  const ambientLight = new THREE.AmbientLight(0xffffff, 0.6);
+  scene.add(ambientLight);
+  const pointLight = new THREE.PointLight(0x4F46E5, 2, 10);
+  pointLight.position.set(5, 5, 5);
+  scene.add(pointLight);
+
+  const isMobile = window.innerWidth < 768;
+  camera.position.z = isMobile ? 12 : 8;
+
+  // Parallax
+  let mouseX = 0, mouseY = 0;
+  window.addEventListener('mousemove', (e) => {
+    mouseX = (e.clientX / window.innerWidth) - 0.5;
+    mouseY = (e.clientY / window.innerHeight) - 0.5;
+  });
+
+  function animate() {
+    requestAnimationFrame(animate);
+    const time = Date.now() * 0.001;
+
+    dashboard.rotation.y += (mouseX * 0.2 - dashboard.rotation.y) * 0.05;
+    dashboard.rotation.x += (-mouseY * 0.2 - dashboard.rotation.x) * 0.05;
+
+    core.rotation.y += 0.005;
+    core.scale.setScalar(1 + Math.sin(time * 2) * 0.05);
+
+    rings.forEach((ring, i) => {
+      ring.rotation.z += 0.002 * (i + 1);
+      ring.rotation.x += 0.001;
+    });
+
+    cards.forEach((card, i) => {
+      card.position.y += Math.sin(time + i) * 0.002;
+      card.rotation.z = Math.sin(time * 0.5 + i) * 0.1;
+    });
+
+    renderer.render(scene, camera);
+  }
+
+  window.addEventListener('resize', () => {
+    const w = container.clientWidth || window.innerWidth;
+    const h = container.clientHeight || window.innerHeight;
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+    renderer.setSize(w, h);
+  });
+
+  animate();
+})();
+</script>
+<!-- 1b. Data Highlights Section -->
+<div class="scroll-indicator-wrap absolute bottom-12 left-1/2 -translate-x-1/2 flex flex-col items-center gap-4 opacity-50 animate-bounce">
+<span class="font-label-caps text-white text-[10px]">SCROLL TO DECODE</span>
+<span class="material-symbols-outlined text-white">keyboard_arrow_down</span>
+</div>
+</section>
+<!-- 2. Trusted Tech Marquee -->
+<section class="py-24 bg-surface border-y border-outline-variant overflow-hidden">
+<div class="marquee-track">
+<div class="flex items-center gap-24 px-12 opacity-40 hover:opacity-100 transition-opacity">
+<span class="font-display-lg text-4xl whitespace-nowrap">PYTHON</span>
+<span class="font-display-lg text-4xl whitespace-nowrap">SQL</span>
+<span class="font-display-lg text-4xl whitespace-nowrap">POWER BI</span>
+<span class="font-display-lg text-4xl whitespace-nowrap">EXCEL</span>
+<span class="font-display-lg text-4xl whitespace-nowrap">TABLEAU</span>
+<span class="font-display-lg text-4xl whitespace-nowrap">MACHINE LEARNING</span>
+<span class="font-display-lg text-4xl whitespace-nowrap">NLP</span>
+<span class="font-display-lg text-4xl whitespace-nowrap">AUTOMATION</span>
+</div>
+<!-- Duplicate for seamless loop -->
+<div class="flex items-center gap-24 px-12 opacity-40 hover:opacity-100 transition-opacity">
+<span class="font-display-lg text-4xl whitespace-nowrap">PYTHON</span>
+<span class="font-display-lg text-4xl whitespace-nowrap">SQL</span>
+<span class="font-display-lg text-4xl whitespace-nowrap">POWER BI</span>
+<span class="font-display-lg text-4xl whitespace-nowrap">EXCEL</span>
+<span class="font-display-lg text-4xl whitespace-nowrap">TABLEAU</span>
+<span class="font-display-lg text-4xl whitespace-nowrap">MACHINE LEARNING</span>
+<span class="font-display-lg text-4xl whitespace-nowrap">NLP</span>
+<span class="font-display-lg text-4xl whitespace-nowrap">AUTOMATION</span>
+</div>
+</div>
+</section>
+<!-- 3. Career Highlights -->
+<section class="py-12 px-margin-mobile bg-surface-container-low md:hidden">
+<div class="max-w-container-max mx-auto">
+  <div class="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-6 md:gap-12">
+    
+    <!-- Card 1: Records Analyzed -->
+    <div class="glass-panel p-3.5 sm:p-6 md:p-0 md:bg-transparent md:border-none md:shadow-none md:backdrop-blur-none rounded-[1.2rem] border border-outline-variant/60 shadow-xl flex flex-col justify-center items-center text-center max-md:hover:border-primary/40 max-md:hover:scale-[1.03] transition-all duration-500 reveal">
+      <span class="material-symbols-outlined text-primary/60 text-xl mb-1.5 select-none pointer-events-none md:hidden">database</span>
+      <div class="font-display-xl text-2xl sm:text-4xl md:text-[120px] font-black text-primary mb-0.5 md:mb-2 counter" data-target="8000">0</div>
+      <p class="font-label-caps text-[8px] sm:text-[10px] md:text-base text-on-surface-variant font-bold md:font-normal leading-tight md:leading-normal">RECORDS ANALYZED</p>
+    </div>
+
+    <!-- Card 2: AI Models Deployed -->
+    <div class="glass-panel p-3.5 sm:p-6 md:p-0 md:bg-transparent md:border-none md:shadow-none md:backdrop-blur-none rounded-[1.2rem] border border-outline-variant/60 shadow-xl flex flex-col justify-center items-center text-center max-md:hover:border-secondary/40 max-md:hover:scale-[1.03] transition-all duration-500 reveal delay-100">
+      <span class="material-symbols-outlined text-secondary/60 text-xl mb-1.5 select-none pointer-events-none md:hidden">memory</span>
+      <div class="font-display-xl text-2xl sm:text-4xl md:text-[120px] font-black text-secondary mb-0.5 md:mb-2 counter" data-target="50">0</div>
+      <p class="font-label-caps text-[8px] sm:text-[10px] md:text-base text-on-surface-variant font-bold md:font-normal leading-tight md:leading-normal">AI MODELS DEPLOYED</p>
+    </div>
+
+    <!-- Card 3: Accuracy Rate -->
+    <div class="glass-panel p-3.5 sm:p-6 md:p-0 md:bg-transparent md:border-none md:shadow-none md:backdrop-blur-none rounded-[1.2rem] border border-outline-variant/60 shadow-xl flex flex-col justify-center items-center text-center max-md:hover:border-primary/40 max-md:hover:scale-[1.03] transition-all duration-500 reveal delay-200">
+      <span class="material-symbols-outlined text-primary/60 text-xl mb-1.5 select-none pointer-events-none md:hidden">verified</span>
+      <div class="font-display-xl text-2xl sm:text-4xl md:text-[120px] font-black text-primary mb-0.5 md:mb-2 counter" data-target="94">0</div>
+      <p class="font-label-caps text-[8px] sm:text-[10px] md:text-base text-on-surface-variant font-bold md:font-normal leading-tight md:leading-normal">ACCURACY RATE %</p>
+    </div>
+
+    <!-- Card 4: Years Experience -->
+    <div class="glass-panel p-3.5 sm:p-6 md:p-0 md:bg-transparent md:border-none md:shadow-none md:backdrop-blur-none rounded-[1.2rem] border border-outline-variant/60 shadow-xl flex flex-col justify-center items-center text-center max-md:hover:border-secondary/40 max-md:hover:scale-[1.03] transition-all duration-500 reveal delay-300">
+      <span class="material-symbols-outlined text-secondary/60 text-xl mb-1.5 select-none pointer-events-none md:hidden">work</span>
+      <div class="font-display-xl text-2xl sm:text-4xl md:text-[120px] font-black text-secondary mb-0.5 md:mb-2 counter" data-target="4">0</div>
+      <p class="font-label-caps text-[8px] sm:text-[10px] md:text-base text-on-surface-variant font-bold md:font-normal leading-tight md:leading-normal">YEARS EXPERIENCE</p>
+    </div>
+
+  </div>
+</div>
+</section>
+<!-- 4. About Me -->
+<section class="py-section-gap px-margin-mobile md:px-margin-desktop" id="about">
+<div class="max-w-container-max mx-auto flex flex-col md:flex-row gap-12 md:gap-32 items-center">
+<div class="w-full md:w-1/2 reveal perspective-card">
+<div class="relative group p-4 border border-outline-variant rounded-[2rem] md:rounded-[3rem]">
+<img alt="Manoj S - Data Analyst" class="w-full h-[380px] sm:h-[480px] md:h-[600px] lg:h-[700px] rounded-[1.5rem] md:rounded-[2.5rem] transition-all duration-700 hover:scale-[1.02]" src="manoj-photo.jpg" style="object-fit: cover; object-position: center 5%; display:block;"/>
+</div>
+</div>
+<div class="w-full md:w-1/2 space-y-8 md:space-y-12 reveal">
+<div>
+  <span class="font-label-caps text-primary tracking-[0.2em] mb-4 block">MISSION STATEMENT</span>
+  <h2 class="font-display-lg text-3xl sm:text-4xl md:text-5xl font-black leading-tight">Bridging Data and Human Intelligence.</h2>
+</div>
+<p class="font-body-lg text-on-surface-variant leading-relaxed text-base sm:text-lg">
+                        I am a Data Storyteller dedicated to unveiling the narratives hidden within complex datasets. My approach combines advanced analytical rigor with a designer's eye for clarity.
+                    </p>
+<div class="grid grid-cols-2 gap-8 border-t border-outline-variant pt-12">
+<div>
+<h4 class="font-headline-lg text-2xl mb-2">Strategy</h4>
+<p class="font-body-md text-on-surface-variant">Deep technical roadmaps for data-driven decisions.</p>
+</div>
+<div>
+<h4 class="font-headline-lg text-2xl mb-2">Execution</h4>
+<p class="font-body-md text-on-surface-variant">Scalable automation and high-fidelity BI reporting.</p>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- 5. Interactive Skills -->
+<section class="py-section-gap px-0 md:px-margin-desktop text-center bg-transparent md:bg-surface-container-highest rounded-none md:rounded-[4rem] overflow-hidden" id="skills">
+  
+  <!-- MOBILE VIEW ONLY: Gradient Cards Snap Slider -->
+  <div class="block md:hidden">
+    <h2 class="font-display-lg mb-12 reveal">The Intelligence Stack</h2>
+    <div class="flex flex-row overflow-x-auto no-scrollbar snap-x snap-mandatory gap-6 max-w-full px-6 py-6">
+      <!-- Card 1: Python -->
+      <div class="floating-bubble flex-shrink-0 w-60 h-36 rounded-[2rem] bg-gradient-to-br from-[#1e1b4b] to-[#3b82f6] p-6 relative overflow-hidden snap-center flex flex-col justify-between text-left shadow-none" style="animation-delay: 0.1s;">
+        <div class="z-10">
+          <span class="font-display-lg text-lg font-black text-white tracking-tight uppercase">Python</span>
+        </div>
+        <div class="absolute bottom-[-20px] right-[-20px] text-white/15 z-0">
+          <span class="material-symbols-outlined text-[100px] transform -rotate-12 select-none pointer-events-none">terminal</span>
+        </div>
+      </div>
+
+      <!-- Card 2: SQL Server -->
+      <div class="floating-bubble flex-shrink-0 w-60 h-36 rounded-[2rem] bg-gradient-to-br from-[#2e1065] to-[#8b5cf6] p-6 relative overflow-hidden snap-center flex flex-col justify-between text-left shadow-none" style="animation-delay: 0.4s;">
+        <div class="z-10">
+          <span class="font-display-lg text-lg font-black text-white tracking-tight uppercase">SQL Server</span>
+        </div>
+        <div class="absolute bottom-[-20px] right-[-20px] text-white/15 z-0">
+          <span class="material-symbols-outlined text-[100px] transform -rotate-12 select-none pointer-events-none">database</span>
+        </div>
+      </div>
+
+      <!-- Card 3: Power BI -->
+      <div class="floating-bubble flex-shrink-0 w-60 h-36 rounded-[2rem] bg-gradient-to-br from-[#064e3b] to-[#10b981] p-6 relative overflow-hidden snap-center flex flex-col justify-between text-left shadow-none" style="animation-delay: 0.7s;">
+        <div class="z-10">
+          <span class="font-display-lg text-lg font-black text-white tracking-tight uppercase">Power BI</span>
+        </div>
+        <div class="absolute bottom-[-20px] right-[-20px] text-white/15 z-0">
+          <span class="material-symbols-outlined text-[100px] transform -rotate-12 select-none pointer-events-none">bar_chart</span>
+        </div>
+      </div>
+
+      <!-- Card 4: Machine Learning -->
+      <div class="floating-bubble flex-shrink-0 w-60 h-36 rounded-[2rem] bg-gradient-to-br from-[#4c0519] to-[#ec4899] p-6 relative overflow-hidden snap-center flex flex-col justify-between text-left shadow-none" style="animation-delay: 1.0s;">
+        <div class="z-10">
+          <span class="font-display-lg text-lg font-black text-white tracking-tight uppercase">Machine Learning</span>
+        </div>
+        <div class="absolute bottom-[-20px] right-[-20px] text-white/15 z-0">
+          <span class="material-symbols-outlined text-[100px] transform -rotate-12 select-none pointer-events-none">auto_awesome</span>
+        </div>
+      </div>
+
+      <!-- Invisible spacer to preserve right margin on mobile scroll -->
+      <div class="w-6 flex-shrink-0"></div>
+    </div>
+  </div>
+
+  <!-- LAPTOP/DESKTOP VIEW ONLY: Original Glass Circle Bubbles -->
+  <div class="hidden md:block">
+    <h2 class="font-display-lg mb-24 reveal">The Intelligence Stack</h2>
+    <div class="flex flex-wrap justify-center gap-16 max-w-5xl mx-auto">
+      <!-- Bubble 1: Python -->
+      <div class="floating-bubble w-48 h-48 glass-panel rounded-full flex flex-col items-center justify-center border border-white/50 shadow-2xl perspective-card reveal" style="animation-delay: 0.1s;">
+        <span class="material-symbols-outlined text-5xl text-primary mb-3">terminal</span>
+        <span class="font-label-caps text-sm">Python</span>
+      </div>
+
+      <!-- Bubble 2: SQL Server -->
+      <div class="floating-bubble w-48 h-48 glass-panel rounded-full flex flex-col items-center justify-center border border-white/50 shadow-2xl perspective-card reveal delay-100" style="animation-delay: 0.4s;">
+        <span class="material-symbols-outlined text-5xl text-secondary mb-3">database</span>
+        <span class="font-label-caps text-sm">SQL Server</span>
+      </div>
+
+      <!-- Bubble 3: Power BI -->
+      <div class="floating-bubble w-48 h-48 glass-panel rounded-full flex flex-col items-center justify-center border border-white/50 shadow-2xl perspective-card reveal delay-200" style="animation-delay: 0.7s;">
+        <span class="material-symbols-outlined text-5xl text-tertiary mb-3">bar_chart</span>
+        <span class="font-label-caps text-sm">Power BI</span>
+      </div>
+
+      <!-- Bubble 4: Machine Learning -->
+      <div class="floating-bubble w-48 h-48 glass-panel rounded-full flex flex-col items-center justify-center border border-white/50 shadow-2xl perspective-card reveal delay-300" style="animation-delay: 1.0s;">
+        <span class="material-symbols-outlined text-5xl text-primary-container mb-3">auto_awesome</span>
+        <span class="font-label-caps text-sm">Machine Learning</span>
+      </div>
+    </div>
+  </div>
+
+</section>
+
+<!-- 5b. Workflow Methodology -->
+<section class="py-section-gap px-0 md:px-margin-desktop animated-gradient-bg overflow-hidden" id="methodology">
+  <div class="max-w-container-max mx-auto">
+    <div class="text-center mb-20 reveal">
+      <span class="font-label-caps text-primary tracking-[0.2em] mb-4 block">METHODOLOGY</span>
+      <h2 class="font-display-lg text-4xl md:text-5xl lg:text-6xl leading-tight">How I Decipher Data.</h2>
+      <p class="font-body-md text-on-surface-variant max-w-2xl mx-auto mt-4">
+        A structured, rigorous analytical framework designed to transform raw variables into direct, high-impact business decisions.
+      </p>
+    </div>
+
+    <div class="flex flex-row overflow-x-auto snap-x snap-mandatory no-scrollbar md:grid md:grid-cols-4 gap-6 md:gap-8 py-6 px-6 md:px-0">
+      <!-- Phase 1 -->
+      <div class="glass-panel p-6 md:p-10 rounded-[2rem] md:rounded-[2.5rem] border border-outline-variant shadow-xl perspective-card hover:border-primary/40 transition-all duration-500 reveal flex-shrink-0 w-[290px] sm:w-[320px] snap-center md:w-auto">
+        <div class="w-12 h-12 rounded-2xl bg-primary/10 flex items-center justify-center text-primary mb-6">
+          <span class="material-symbols-outlined text-2xl font-bold">database</span>
+        </div>
+        <span class="font-label-caps text-xs text-primary font-bold tracking-wider block mb-2">PHASE 01</span>
+        <h4 class="font-headline-lg text-xl font-bold mb-4">Extract &amp; Clean</h4>
+        <p class="font-body-md text-on-surface-variant text-sm leading-relaxed">
+          Ingesting raw, unstructured data from diverse sources using Python &amp; SQL, applying automated cleaning scripts to standardize variables.
+        </p>
+      </div>
+
+      <!-- Phase 2 -->
+      <div class="glass-panel p-6 md:p-10 rounded-[2rem] md:rounded-[2.5rem] border border-outline-variant shadow-xl perspective-card hover:border-secondary/40 transition-all duration-500 reveal delay-100 flex-shrink-0 w-[290px] sm:w-[320px] snap-center md:w-auto">
+        <div class="w-12 h-12 rounded-2xl bg-secondary/10 flex items-center justify-center text-secondary mb-6">
+          <span class="material-symbols-outlined text-2xl font-bold">query_stats</span>
+        </div>
+        <span class="font-label-caps text-xs text-secondary font-bold tracking-wider block mb-2">PHASE 02</span>
+        <h4 class="font-headline-lg text-xl font-bold mb-4">Explore &amp; Profile</h4>
+        <p class="font-body-md text-on-surface-variant text-sm leading-relaxed">
+          Diving deep into distributions, trends, and identifying correlations. Mapping metrics that support key business questions.
+        </p>
+      </div>
+
+      <!-- Phase 3 -->
+      <div class="glass-panel p-6 md:p-10 rounded-[2rem] md:rounded-[2.5rem] border border-outline-variant shadow-xl perspective-card hover:border-tertiary/40 transition-all duration-500 reveal delay-200 flex-shrink-0 w-[290px] sm:w-[320px] snap-center md:w-auto">
+        <div class="w-12 h-12 rounded-2xl bg-tertiary/10 flex items-center justify-center text-tertiary mb-6">
+          <span class="material-symbols-outlined text-2xl font-bold">psychology</span>
+        </div>
+        <span class="font-label-caps text-xs text-tertiary font-bold tracking-wider block mb-2">PHASE 03</span>
+        <h4 class="font-headline-lg text-xl font-bold mb-4">ML &amp; Automation</h4>
+        <p class="font-body-md text-on-surface-variant text-sm leading-relaxed">
+          Developing custom predictive models and leveraging NLP/GenAI tools to build intelligence pipelines and risk assessments.
+        </p>
+      </div>
+
+      <!-- Phase 4 -->
+      <div class="glass-panel p-6 md:p-10 rounded-[2rem] md:rounded-[2.5rem] border border-outline-variant shadow-xl perspective-card hover:border-primary/40 transition-all duration-500 reveal delay-300 flex-shrink-0 w-[290px] sm:w-[320px] snap-center md:w-auto">
+        <div class="w-12 h-12 rounded-2xl bg-primary/10 flex items-center justify-center text-primary mb-6">
+          <span class="material-symbols-outlined text-2xl font-bold">dashboard</span>
+        </div>
+        <span class="font-label-caps text-xs text-primary font-bold tracking-wider block mb-2">PHASE 04</span>
+        <h4 class="font-headline-lg text-xl font-bold mb-4">BI Dashboarding</h4>
+        <p class="font-body-md text-on-surface-variant text-sm leading-relaxed">
+          Consolidating analytics into highly interactive, responsive Power BI &amp; Tableau dashboards designed for executive planning.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 6. Featured Projects (Case Study Style) -->
+<section class="py-section-gap px-margin-mobile md:px-margin-desktop" id="showcase">
+<div class="max-w-container-max mx-auto">
+  <div class="text-center mb-20 reveal">
+    <span class="font-label-caps text-primary tracking-[0.2em] mb-4 block">CASE STUDIES</span>
+    <h2 class="font-display-lg">Featured Work.</h2>
+  </div>
+
+  <!-- Case Study 1 -->
+  <div class="flex flex-col md:flex-row gap-8 md:gap-16 items-center mb-16 md:mb-32 reveal">
+    <div class="w-full md:w-1/2 perspective-card reveal-left">
+      <div class="glass-panel rounded-[2rem] md:rounded-[2.5rem] overflow-hidden border border-white/50 shadow-2xl">
+        <img alt="Contract Analysis Bot Dashboard" class="w-full h-[200px] sm:h-[300px] md:h-[380px] object-cover hover:scale-105 transition-transform duration-700" src="contract-bot-dashboard.png"/>
+      </div>
+    </div>
+    <div class="w-full md:w-1/2 space-y-4 md:space-y-6 reveal-right delay-100">
+      <span class="font-label-caps text-primary text-xs md:text-sm">NLP &amp; GenAI • JAN 2026</span>
+      <h3 class="font-headline-lg text-3xl md:text-4xl lg:text-5xl font-black leading-tight">Contract Analysis &amp; Risk Bot</h3>
+      <p class="font-body-lg text-on-surface-variant text-base md:text-lg">GenAI-powered contract tool using Python &amp; NLP to extract clauses, entities, and obligations. Includes risk scoring, compliance detection, and plain-language summaries for SME decision-making.</p>
+      <div class="flex gap-8 border-y border-outline-variant py-4 md:py-6">
+        <div><span class="block font-headline-lg text-2xl md:text-3xl text-primary font-bold">94%</span><span class="font-label-caps text-xs">Clause Accuracy</span></div>
+        <div><span class="block font-headline-lg text-2xl md:text-3xl text-secondary font-bold">3x</span><span class="font-label-caps text-xs">Faster Review</span></div>
+      </div>
+      <a href="https://github.com/Manoj2104/contract-analysis-risk-bot" target="_blank" class="flex items-center gap-3 font-label-caps text-sm text-primary group">
+        VIEW ON GITHUB <span class="material-symbols-outlined transition-transform group-hover:translate-x-2">arrow_forward</span>
+      </a>
+    </div>
+  </div>
+
+  <!-- Case Study 2 -->
+  <div class="flex flex-col md:flex-row-reverse gap-8 md:gap-16 items-center mb-16 md:mb-32 reveal">
+    <div class="w-full md:w-1/2 perspective-card reveal-right">
+      <div class="glass-panel rounded-[2rem] md:rounded-[2.5rem] overflow-hidden border border-white/50 shadow-2xl">
+        <img alt="Eco Volunteer Management Dashboard" class="w-full h-[200px] sm:h-[300px] md:h-[380px] object-cover hover:scale-105 transition-transform duration-700" src="eco-volunteer-dashboard.png"/>
+      </div>
+    </div>
+    <div class="w-full md:w-1/2 space-y-4 md:space-y-6 reveal-left delay-100">
+      <span class="font-label-caps text-secondary text-xs md:text-sm">SQL / Python / Web App • DEC 2024</span>
+      <h3 class="font-headline-lg text-3xl md:text-4xl lg:text-5xl font-black leading-tight">Eco Volunteer Management System</h3>
+      <p class="font-body-lg text-on-surface-variant text-base md:text-lg">Full-stack volunteer management web app with SQL backend (JOINs, GROUP BY, Aggregations). Analyzed volunteer participation, attendance metrics, and event performance with real-time dashboard reporting.</p>
+      <div class="flex gap-8 border-y border-outline-variant py-4 md:py-6">
+        <div><span class="block font-headline-lg text-2xl md:text-3xl text-secondary font-bold">100%</span><span class="font-label-caps text-xs">SQL Driven</span></div>
+        <div><span class="block font-headline-lg text-2xl md:text-3xl text-primary font-bold">Live</span><span class="font-label-caps text-xs">Real-time Tracking</span></div>
+      </div>
+      <a href="https://github.com/Manoj2104/Eco-environment-web-app-with-management-system" target="_blank" class="flex items-center gap-3 font-label-caps text-sm text-secondary group">
+        VIEW ON GITHUB <span class="material-symbols-outlined transition-transform group-hover:translate-x-2">arrow_forward</span>
+      </a>
+    </div>
+  </div>
+
+</div>
+</section>
+<!-- 7. GitHub Projects Grid -->
+<section class="py-section-gap px-0 md:px-margin-desktop bg-surface-container-low overflow-hidden" id="github-projects">
+<div class="max-w-container-max mx-auto">
+  <div class="text-center mb-20 reveal">
+    <span class="font-label-caps text-primary tracking-[0.2em] mb-4 block">GITHUB PORTFOLIO</span>
+    <h2 class="font-display-lg mb-6">My Projects</h2>
+    <p class="font-body-lg text-on-surface-variant max-w-2xl mx-auto">Real-world data projects — from GenAI-powered contract analysis to Power BI dashboards and full-stack volunteer management systems.</p>  <div class="flex flex-row overflow-x-auto snap-x snap-mandatory no-scrollbar md:grid md:grid-cols-2 gap-6 md:gap-8 py-6 px-6 md:px-0 md:mx-0 md:py-0" id="gh-projects-grid">
+
+    <!-- Project 1: Contract Analysis -->
+    <a href="https://github.com/Manoj2104/contract-analysis-risk-bot" target="_blank" class="gh-card reveal flex-shrink-0 w-[82vw] sm:w-[320px] snap-center md:w-auto rounded-[2rem] p-5 md:p-10 flex flex-col justify-between" style="border-radius:2rem;">
+      <div>
+        <div class="flex items-start justify-between">
+          <span class="material-symbols-outlined text-3xl text-primary">gavel</span>
+          <span class="material-symbols-outlined text-xl text-on-surface-variant opacity-60">open_in_new</span>
+        </div>
+        <h4 class="font-headline-lg text-2xl font-bold mt-3">Contract Analysis &amp; Risk Assessment Bot</h4>
+        <span class="font-label-caps text-xs text-primary">JAN 2026 &nbsp;•&nbsp; GenAI / NLP</span>
+        <p class="font-body-md text-on-surface-variant mt-2 text-sm md:text-base">GenAI-powered contract tool using Python &amp; NLP to extract clauses, entities, and obligations. Includes risk scoring, compliance detection, and plain-language summaries to support SME decision-making.</p>
+      </div>
+      <div>
+        <div class="flex flex-wrap gap-2 mt-4">
+          <span class="tech-pill" style="font-size:11px;padding:4px 12px;">Python</span>
+          <span class="tech-pill" style="font-size:11px;padding:4px 12px;">NLP</span>
+          <span class="tech-pill" style="font-size:11px;padding:4px 12px;">GenAI</span>
+        </div>
+        <div class="flex items-center justify-between pt-3 border-t border-outline-variant/50 mt-4">
+          <div class="flex items-center gap-2">
+            <span class="lang-dot" style="background:#3572A5"></span>
+            <span class="font-label-caps text-xs text-on-surface-variant">Python</span>
+          </div>
+          <span class="font-label-caps text-xs text-primary flex items-center gap-1"><span class="material-symbols-outlined text-sm">link</span>GitHub</span>
+        </div>
+      </div>
+    </a>
+
+    <!-- Project 2: Eco Volunteer -->
+    <a href="https://github.com/Manoj2104/Eco-environment-web-app-with-management-system" target="_blank" class="gh-card reveal delay-100 flex-shrink-0 w-[82vw] sm:w-[320px] snap-center md:w-auto rounded-[2rem] p-5 md:p-10 flex flex-col justify-between" style="border-radius:2rem;">
+      <div>
+        <div class="flex items-start justify-between">
+          <span class="material-symbols-outlined text-3xl text-secondary">eco</span>
+          <span class="material-symbols-outlined text-xl text-on-surface-variant opacity-60">open_in_new</span>
+        </div>
+        <h4 class="font-headline-lg text-2xl font-bold mt-3">Eco Volunteer Management System</h4>
+        <span class="font-label-caps text-xs text-secondary">DEC 2024 &nbsp;•&nbsp; SQL / Python</span>
+        <p class="font-body-md text-on-surface-variant mt-2 text-sm md:text-base">Full-stack volunteer management web app with SQL backend (JOINs, GROUP BY, Aggregations). Analyzed volunteer participation, attendance metrics, and event performance with real-time dashboard reporting.</p>
+      </div>
+      <div>
+        <div class="flex flex-wrap gap-2 mt-4">
+          <span class="tech-pill" style="font-size:11px;padding:4px 12px;">SQL</span>
+          <span class="tech-pill" style="font-size:11px;padding:4px 12px;">Python</span>
+          <span class="tech-pill" style="font-size:11px;padding:4px 12px;">Web App</span>
+        </div>
+        <div class="flex items-center justify-between pt-3 border-t border-outline-variant/50 mt-4">
+          <div class="flex items-center gap-2">
+            <span class="lang-dot" style="background:#e38c00"></span>
+            <span class="font-label-caps text-xs text-on-surface-variant">SQL / Python</span>
+          </div>
+          <span class="font-label-caps text-xs text-primary flex items-center gap-1"><span class="material-symbols-outlined text-sm">link</span>GitHub</span>
+        </div>
+      </div>
+    </a>
+
+    <!-- Project 3: Sales Dashboard -->
+    <a href="https://github.com/Manoj2104" target="_blank" class="gh-card reveal delay-100 flex-shrink-0 w-[82vw] sm:w-[320px] snap-center md:w-auto rounded-[2rem] p-5 md:p-10 flex flex-col justify-between" style="border-radius:2rem;">
+      <div>
+        <div class="flex items-start justify-between">
+          <span class="material-symbols-outlined text-3xl text-tertiary">bar_chart</span>
+          <span class="material-symbols-outlined text-xl text-on-surface-variant opacity-60">open_in_new</span>
+        </div>
+        <h4 class="font-headline-lg text-2xl font-bold mt-3">Sales Performance Dashboard</h4>
+        <span class="font-label-caps text-xs text-tertiary">FEB 2025 &nbsp;•&nbsp; Power BI / Excel / SQL</span>
+        <p class="font-body-md text-on-surface-variant mt-2 text-sm md:text-base">Extracted and analyzed 10,000+ sales records across 3 regions. Identified categories driving 25% revenue growth. Built Power BI dashboard tracking 15+ KPIs, improving reporting efficiency by 30%.</p>
+      </div>
+      <div>
+        <div class="flex flex-wrap gap-2 mt-4">
+          <span class="tech-pill" style="font-size:11px;padding:4px 12px;">Power BI</span>
+          <span class="tech-pill" style="font-size:11px;padding:4px 12px;">Excel</span>
+          <span class="tech-pill" style="font-size:11px;padding:4px 12px;">SQL</span>
+        </div>
+        <div class="flex items-center justify-between pt-3 border-t border-outline-variant/50 mt-4">
+          <div class="flex items-center gap-2">
+            <span class="lang-dot" style="background:#F2C811"></span>
+            <span class="font-label-caps text-xs text-on-surface-variant">Power BI / DAX</span>
+          </div>
+          <span class="font-label-caps text-xs text-primary flex items-center gap-1"><span class="material-symbols-outlined text-sm">link</span>GitHub</span>
+        </div>
+      </div>
+    </a>
+
+    <!-- Project 4: Income Dashboard -->
+    <a href="https://github.com/Manoj2104" target="_blank" class="gh-card reveal delay-200 flex-shrink-0 w-[82vw] sm:w-[320px] snap-center md:w-auto rounded-[2rem] p-5 md:p-10 flex flex-col justify-between" style="border-radius:2rem;">
+      <div>
+        <div class="flex items-start justify-between">
+          <span class="material-symbols-outlined text-3xl text-primary">account_balance</span>
+          <span class="material-symbols-outlined text-xl text-on-surface-variant opacity-60">open_in_new</span>
+        </div>
+        <h4 class="font-headline-lg text-2xl font-bold mt-3">Income Analysis Dashboard</h4>
+        <span class="font-label-caps text-xs text-primary">MAR 2025 &nbsp;•&nbsp; Power BI / SQL / Excel</span>
+        <p class="font-body-md text-on-surface-variant mt-2 text-sm md:text-base">Processed monthly financial data using Excel and SQL for MoM and YoY income analysis. Assessed income trends, seasonal patterns, and expense distribution. Designed Power BI dashboards visualizing 10+ financial KPIs.</p>
+      </div>
+      <div>
+        <div class="flex flex-wrap gap-2 mt-4">
+          <span class="tech-pill" style="font-size:11px;padding:4px 12px;">Power BI</span>
+          <span class="tech-pill" style="font-size:11px;padding:4px 12px;">SQL</span>
+          <span class="tech-pill" style="font-size:11px;padding:4px 12px;">Excel</span>
+        </div>
+        <div class="flex items-center justify-between pt-3 border-t border-outline-variant/50 mt-4">
+          <div class="flex items-center gap-2">
+            <span class="lang-dot" style="background:#F2C811"></span>
+            <span class="font-label-caps text-xs text-on-surface-variant">Power BI / SQL</span>
+          </div>
+          <span class="font-label-caps text-xs text-primary flex items-center gap-1"><span class="material-symbols-outlined text-sm">link</span>GitHub</span>
+        </div>
+      </div>
+    </a>
+
+    <!-- Project 5: Beato Music App -->
+    <a href="https://beato-music-app.vercel.app/home" target="_blank" class="gh-card reveal delay-300 md:col-span-2 flex flex-col md:flex-row flex-shrink-0 w-[82vw] sm:w-[320px] snap-center md:w-auto" style="border-radius:2rem;padding:0;overflow:hidden;">
+      <!-- App Preview Image -->
+      <div class="hidden md:block w-full md:w-1/2 h-40 sm:h-48 md:h-auto overflow-hidden shrink-0">
+        <img src="beato-preview.png" alt="Beato Music App" style="width:100%;height:100%;object-fit:cover;transition:transform 0.5s ease;" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">
+      </div>
+      <!-- Card Content -->
+      <div class="p-5 md:p-10 flex flex-col gap-3 flex-1 justify-between">
+        <div>
+          <div class="flex items-start justify-between">
+            <span class="material-symbols-outlined text-4xl" style="color:#a855f7">music_note</span>
+            <span class="material-symbols-outlined text-xl text-on-surface-variant opacity-60">open_in_new</span>
+          </div>
+          <h4 class="font-headline-lg text-2xl md:text-3xl font-bold mt-1">Beato Music App</h4>
+          <span class="font-label-caps text-xs font-semibold" style="color:#a855f7">LIVE DEMO &nbsp;•&nbsp; React / Vercel</span>
+          <p class="font-body-md text-on-surface-variant text-sm md:text-base mt-2">A modern music streaming web app with playlist management, real-time audio playback, and a sleek dark-themed UI. Deployed live on Vercel.</p>
+        </div>
+        <div>
+          <div class="flex flex-wrap gap-2 mt-4">
+            <span class="tech-pill" style="font-size:11px;padding:4px 12px;">React</span>
+            <span class="tech-pill" style="font-size:11px;padding:4px 12px;">JavaScript</span>
+            <span class="tech-pill" style="font-size:11px;padding:4px 12px;">Vercel</span>
+          </div>
+          <div class="flex items-center justify-between pt-3 border-t border-outline-variant/50 mt-4">
+            <div class="flex items-center gap-2">
+              <span class="lang-dot" style="background:#f7df1e"></span>
+              <span class="font-label-caps text-xs text-on-surface-variant">JavaScript</span>
+            </div>
+            <span class="font-label-caps text-xs flex items-center gap-1 font-semibold" style="color:#a855f7">
+              <span class="material-symbols-outlined text-sm">rocket_launch</span>Live on Vercel
+            </span>
+          </div>
+        </div>
+      </div>
+    </a>
+
+    <!-- Invisible spacer to preserve right margin on mobile scroll -->
+    <div class="w-6 md:hidden flex-shrink-0"></div>
+
+  </div>
+  <div class="text-center mt-16 reveal">
+    <a href="https://github.com/Manoj2104" target="_blank" class="inline-flex items-center gap-3 px-10 py-4 rounded-full border border-outline-variant font-label-caps text-primary hover:bg-primary hover:text-white hover:border-primary transition-all duration-300">
+      <span class="material-symbols-outlined">code</span>
+      VIEW ALL PROJECTS ON GITHUB
+    </a>
+  </div>
+</div>
+</section>
+
+
+<!-- 9. Work Experience Timeline -->
+<section class="py-section-gap px-margin-mobile md:px-margin-desktop bg-surface-container-low" id="experience">
+<div class="max-w-container-max mx-auto">
+  <div class="text-center mb-24 reveal">
+    <span class="font-label-caps text-primary tracking-[0.2em] mb-4 block">CAREER ROADMAP</span>
+    <h2 class="font-display-lg">Professional Experience</h2>
+  </div>
+
+  <div class="relative max-w-5xl mx-auto">
+    <!-- Timeline Center Line -->
+    <div class="absolute left-1/2 -translate-x-1/2 top-0 bottom-0 w-[3px] hidden md:block" style="background: linear-gradient(to bottom, rgba(79, 70, 229, 0.4) 0%, rgba(168, 85, 247, 0.4) 50%, transparent 100%);"></div>
+    
+    <!-- Job 1 -->
+    <div class="relative mb-32 md:flex md:justify-between items-center reveal">
+      <div class="md:w-[45%] glass-panel p-6 md:p-10 rounded-[2rem] md:rounded-[2.5rem] border border-outline-variant shadow-xl perspective-card hover:border-primary/40 transition-all duration-500">
+        <!-- Card Header with Date & Avatar -->
+        <div class="flex items-center gap-4 mb-6">
+          <div class="w-14 h-14 rounded-2xl flex items-center justify-center font-bold text-xl text-white shadow-lg" style="background: linear-gradient(135deg, #4f46e5, #818cf8);">J</div>
+          <div>
+            <span class="font-label-caps text-xs text-primary font-bold tracking-wider block mb-1">MAR 2024 — MAY 2024</span>
+            <h4 class="font-headline-lg text-2xl font-bold">Jeyachandran Textile</h4>
+          </div>
+        </div>
+
+        <span class="inline-block px-4 py-1.5 rounded-full font-label-caps text-xs font-semibold mb-4" style="background: rgba(79, 70, 229, 0.08); color: #4f46e5; border: 1px solid rgba(79, 70, 229, 0.15);">E-COMMERCE ANALYST</span>
+        
+        <p class="font-body-md text-on-surface-variant mb-6 leading-relaxed">Analyzed 8,000+ sales and customer transactions using Excel to identify revenue trends and optimize operational reporting accuracy.</p>
+        
+        <!-- Accomplishments list using custom tags/icons -->
+        <div class="space-y-3 pt-4 border-t border-outline-variant/30">
+          <div class="flex items-center gap-3">
+            <span class="material-symbols-outlined text-primary text-lg">check_circle</span>
+            <span class="font-label-caps text-[11px] text-on-surface-variant font-bold">Excel &amp; Advanced Data Analytics</span>
+          </div>
+          <div class="flex items-center gap-3">
+            <span class="material-symbols-outlined text-primary text-lg">check_circle</span>
+            <span class="font-label-caps text-[11px] text-on-surface-variant font-bold">Sales &amp; Inventory KPI Reporting</span>
+          </div>
+          <div class="flex items-center gap-3" style="background: rgba(16, 185, 129, 0.06); padding: 6px 12px; border-radius: 12px; border: 1px dashed rgba(16, 185, 129, 0.2);">
+            <span class="material-symbols-outlined text-emerald-500 text-lg">trending_up</span>
+            <span class="font-label-caps text-[11px] text-emerald-600 font-bold">15% REPORTING ACCURACY IMPROVEMENT</span>
+          </div>
+        </div>
+      </div>
+      <!-- Center Timeline Pin -->
+      <div class="absolute left-1/2 -translate-x-1/2 w-8 h-8 rounded-full border-4 border-white shadow-md z-10 hidden md:flex items-center justify-center" style="background: #4f46e5;">
+        <div class="w-2.5 h-2.5 bg-white rounded-full"></div>
+      </div>
+      <div class="md:w-[45%]"></div>
+    </div>
+
+    <!-- Job 2 -->
+    <div class="relative mb-16 md:flex md:justify-between items-center flex-row-reverse reveal">
+      <div class="md:w-[45%] glass-panel p-6 md:p-10 rounded-[2rem] md:rounded-[2.5rem] border border-outline-variant shadow-xl perspective-card hover:border-secondary/40 transition-all duration-500">
+        <!-- Card Header with Date & Avatar -->
+        <div class="flex items-center gap-4 mb-6">
+          <div class="w-14 h-14 rounded-2xl flex items-center justify-center font-bold text-xl text-white shadow-lg" style="background: linear-gradient(135deg, #a855f7, #c084fc);">Q</div>
+          <div>
+            <span class="font-label-caps text-xs text-secondary font-bold tracking-wider block mb-1">DEC 2022 — JAN 2023</span>
+            <h4 class="font-headline-lg text-2xl font-bold">Qtenet Technologies</h4>
+          </div>
+        </div>
+
+        <span class="inline-block px-4 py-1.5 rounded-full font-label-caps text-xs font-semibold mb-4" style="background: rgba(168, 85, 247, 0.08); color: #a855f7; border: 1px solid rgba(168, 85, 247, 0.15);">MACHINE LEARNING INTERN</span>
+        
+        <p class="font-body-md text-on-surface-variant mb-6 leading-relaxed">Preprocessed and transformed 5,000+ records using Python to build reliable exploratory data pipelines and pattern analysis pipelines.</p>
+        
+        <!-- Accomplishments list -->
+        <div class="space-y-3 pt-4 border-t border-outline-variant/30">
+          <div class="flex items-center gap-3">
+            <span class="material-symbols-outlined text-secondary text-lg">check_circle</span>
+            <span class="font-label-caps text-[11px] text-on-surface-variant font-bold">Python Preprocessing Pipelines</span>
+          </div>
+          <div class="flex items-center gap-3">
+            <span class="material-symbols-outlined text-secondary text-lg">check_circle</span>
+            <span class="font-label-caps text-[11px] text-on-surface-variant font-bold">Exploratory Data Analysis (EDA)</span>
+          </div>
+          <div class="flex items-center gap-3" style="background: rgba(16, 185, 129, 0.06); padding: 6px 12px; border-radius: 12px; border: 1px dashed rgba(16, 185, 129, 0.2);">
+            <span class="material-symbols-outlined text-emerald-500 text-lg">trending_up</span>
+            <span class="font-label-caps text-[11px] text-emerald-600 font-bold">20% DATASET READINESS IMPROVEMENT</span>
+          </div>
+        </div>
+      </div>
+      <!-- Center Timeline Pin -->
+      <div class="absolute left-1/2 -translate-x-1/2 w-8 h-8 rounded-full border-4 border-white shadow-md z-10 hidden md:flex items-center justify-center" style="background: #a855f7;">
+        <div class="w-2.5 h-2.5 bg-white rounded-full"></div>
+      </div>
+      <div class="md:w-[45%]"></div>
+    </div>
+  </div>
+</div>
+</section>
+<!-- 10. Education & Certs -->
+<section class="py-section-gap px-margin-mobile md:px-margin-desktop bg-surface" id="education-certs">
+  <div class="max-w-container-max mx-auto grid grid-cols-1 md:grid-cols-2 gap-12 md:gap-24">
+    <!-- Left Column: Academic Foundation -->
+    <div class="reveal">
+      <div class="mb-8 md:mb-16">
+        <span class="font-label-caps text-primary tracking-[0.2em] mb-4 block">QUALIFICATIONS</span>
+        <h3 class="font-display-lg text-4xl md:text-5xl font-black">Academic Foundation</h3>
+      </div>
+      
+      <div class="relative space-y-12 pl-8 ml-3 md:pl-12 md:ml-6">
+        <!-- Vertical Timeline Line -->
+        <div class="absolute left-[12px] md:left-[23px] top-3 bottom-3 w-[2px] bg-gradient-to-b from-primary/50 via-primary/20 to-transparent"></div>
+
+        <!-- MCA -->
+        <div class="relative">
+          <!-- Timeline point icon -->
+          <div class="absolute left-[-40px] md:left-[-47px] top-[18px] w-10 h-10 md:w-11 md:h-11 bg-primary/10 rounded-2xl border border-primary/20 flex items-center justify-center text-primary shadow-lg z-10 transition-transform duration-300 hover:scale-110">
+            <span class="material-symbols-outlined text-lg md:text-xl" style="font-variation-settings: 'FILL' 1">school</span>
+          </div>
+          <!-- Card -->
+          <div class="glass-panel p-5 md:p-8 rounded-[2rem] md:rounded-[2.5rem] border border-outline-variant shadow-xl perspective-card hover:border-primary/40 transition-all duration-500">
+            <span class="font-label-caps text-[10px] md:text-xs text-primary font-bold tracking-wider block mb-2">2024 — PRESENT</span>
+            <h4 class="font-headline-lg text-xl md:text-2xl font-bold mb-3">Master of Computer Application (MCA)</h4>
+            <span class="inline-block px-3 py-1 md:px-4 md:py-1.5 rounded-full font-label-caps text-[9px] md:text-[10px] font-bold mb-4" style="background: rgba(79, 70, 229, 0.08); color: #4f46e5; border: 1px solid rgba(79, 70, 229, 0.15);">SPECIALIZATION: DATA ANALYTICS</span>
+            <p class="font-body-md text-sm md:text-base text-on-surface-variant font-semibold">Jain University, Bangalore</p>
+          </div>
+        </div>
+
+        <!-- BCA -->
+        <div class="relative">
+          <!-- Timeline point icon -->
+          <div class="absolute left-[-40px] md:left-[-47px] top-[18px] w-10 h-10 md:w-11 md:h-11 bg-primary/10 rounded-2xl border border-primary/20 flex items-center justify-center text-primary shadow-lg z-10 transition-transform duration-300 hover:scale-110">
+            <span class="material-symbols-outlined text-lg md:text-xl" style="font-variation-settings: 'FILL' 1">school</span>
+          </div>
+          <!-- Card -->
+          <div class="glass-panel p-5 md:p-8 rounded-[2rem] md:rounded-[2.5rem] border border-outline-variant shadow-xl perspective-card hover:border-primary/40 transition-all duration-500">
+            <span class="font-label-caps text-[10px] md:text-xs text-primary font-bold tracking-wider block mb-2">JUN 2021 — MAY 2024</span>
+            <h4 class="font-headline-lg text-xl md:text-2xl font-bold mb-3">Bachelor of Computer Application (BCA)</h4>
+            <span class="inline-block px-3 py-1 md:px-4 md:py-1.5 rounded-full font-label-caps text-[9px] md:text-[10px] font-bold mb-4" style="background: rgba(79, 70, 229, 0.08); color: #4f46e5; border: 1px solid rgba(79, 70, 229, 0.15);">SPECIALIZATION: DATA SCIENCE</span>
+            <p class="font-body-md text-sm md:text-base text-on-surface-variant font-semibold leading-normal mb-3">VELS Institute of Science, Technology &amp; Advanced Studies (VISTAS), Chennai</p>
+            <div class="inline-flex items-center gap-2" style="background: rgba(16, 185, 129, 0.06); padding: 5px 12px; border-radius: 12px; border: 1px dashed rgba(16, 185, 129, 0.2);">
+              <span class="material-symbols-outlined text-emerald-500 text-sm md:text-base">grade</span>
+              <span class="font-label-caps text-[10px] md:text-[11px] text-emerald-600 font-bold">CGPA: 8.1</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Column: Certifications -->
+    <div class="reveal delay-200">
+      <div class="mb-8 md:mb-16">
+        <span class="font-label-caps text-secondary tracking-[0.2em] mb-4 block">ACHIEVEMENTS</span>
+        <h3 class="font-display-lg text-4xl md:text-5xl font-black">Certifications</h3>
+      </div>
+      
+      <div class="space-y-6">
+        <!-- Cert 1 -->
+        <div class="glass-panel p-5 md:p-8 rounded-[2rem] md:rounded-[2.5rem] border border-outline-variant shadow-xl perspective-card hover:border-primary/40 transition-all duration-500 flex flex-row items-start gap-4 md:gap-6">
+          <div class="w-12 h-12 md:w-14 md:h-14 rounded-2xl bg-primary/10 flex items-center justify-center text-primary flex-shrink-0">
+            <span class="material-symbols-outlined text-xl md:text-2xl" style="font-variation-settings: 'FILL' 1">workspace_premium</span>
+          </div>
+          <div class="space-y-2 flex-1">
+            <div class="flex flex-wrap items-center gap-2">
+              <h5 class="font-headline-lg text-lg md:text-xl font-bold">Diploma in Data Science</h5>
+              <span class="inline-block px-3 py-1 rounded-full font-label-caps text-[9px] font-bold" style="background: rgba(79, 70, 229, 0.08); color: #4f46e5; border: 1px solid rgba(79, 70, 229, 0.12);">2025–2026</span>
+            </div>
+            <p class="font-label-caps text-xs text-on-surface-variant font-bold">Besant Technologies</p>
+            <p class="font-body-md text-xs md:text-sm text-on-surface-variant leading-relaxed">Python, SQL, Excel, Power BI &amp; Machine Learning with real-world projects.</p>
+          </div>
+        </div>
+
+        <!-- Cert 2 -->
+        <div class="glass-panel p-5 md:p-8 rounded-[2rem] md:rounded-[2.5rem] border border-outline-variant shadow-xl perspective-card hover:border-secondary/40 transition-all duration-500 flex flex-row items-start gap-4 md:gap-6">
+          <div class="w-12 h-12 md:w-14 md:h-14 rounded-2xl bg-secondary/10 flex items-center justify-center text-secondary flex-shrink-0">
+            <span class="material-symbols-outlined text-xl md:text-2xl" style="font-variation-settings: 'FILL' 1">psychology</span>
+          </div>
+          <div class="space-y-2 flex-1">
+            <div class="flex flex-wrap items-center gap-2">
+              <h5 class="font-headline-lg text-lg md:text-xl font-bold">Gen-AI for Data Analysis</h5>
+              <span class="inline-block px-3 py-1 rounded-full font-label-caps text-[9px] font-bold" style="background: rgba(168, 85, 247, 0.08); color: #a855f7; border: 1px solid rgba(168, 85, 247, 0.12);">GUVI (HCL)</span>
+            </div>
+            <p class="font-body-md text-xs md:text-sm text-on-surface-variant leading-relaxed">Generative AI techniques for automated data processing, code generation, and visualization.</p>
+          </div>
+        </div>
+
+        <!-- Cert 3 -->
+        <div class="glass-panel p-5 md:p-8 rounded-[2rem] md:rounded-[2.5rem] border border-outline-variant shadow-xl perspective-card hover:border-tertiary/40 transition-all duration-500 flex flex-row items-start gap-4 md:gap-6">
+          <div class="w-12 h-12 md:w-14 md:h-14 rounded-2xl bg-tertiary/10 flex items-center justify-center text-tertiary flex-shrink-0">
+            <span class="material-symbols-outlined text-xl md:text-2xl" style="font-variation-settings: 'FILL' 1">insights</span>
+          </div>
+          <div class="space-y-2 flex-1">
+            <div class="flex flex-wrap items-center gap-2">
+              <h5 class="font-headline-lg text-lg md:text-xl font-bold">Tata Gen-AI Data Analytics</h5>
+              <span class="inline-block px-3 py-1 rounded-full font-label-caps text-[9px] font-bold" style="background: rgba(0, 103, 140, 0.08); color: #00678c; border: 1px solid rgba(0, 103, 140, 0.12);">FORAGE</span>
+            </div>
+            <p class="font-body-md text-xs md:text-sm text-on-surface-variant leading-relaxed">Financial data analysis using GenAI-assisted techniques, metrics planning, and strategic business insights.</p>
+          </div>
+        </div>
+
+        <!-- Cert 4 -->
+        <div class="glass-panel p-5 md:p-8 rounded-[2rem] md:rounded-[2.5rem] border border-outline-variant shadow-xl perspective-card hover:border-primary/40 transition-all duration-500 flex flex-row items-start gap-4 md:gap-6">
+          <div class="w-12 h-12 md:w-14 md:h-14 rounded-2xl bg-primary/10 flex items-center justify-center text-primary flex-shrink-0">
+            <span class="material-symbols-outlined text-xl md:text-2xl" style="font-variation-settings: 'FILL' 1">terminal</span>
+          </div>
+          <div class="space-y-2 flex-1">
+            <div class="flex flex-wrap items-center gap-2">
+              <h5 class="font-headline-lg text-lg md:text-xl font-bold">Python for Data Analysis</h5>
+              <span class="inline-block px-3 py-1 rounded-full font-label-caps text-[9px] font-bold" style="background: rgba(79, 70, 229, 0.08); color: #4f46e5; border: 1px solid rgba(79, 70, 229, 0.12);">APRIL 2023</span>
+            </div>
+            <p class="font-label-caps text-xs text-on-surface-variant font-bold">Great Learning</p>
+            <p class="font-body-md text-xs md:text-sm text-on-surface-variant leading-relaxed">Advanced data cleaning, array manipulation, Exploratory Data Analysis (EDA) and plotting using Python.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<!-- 11. Services -->
+<section class="pt-12 pb-6 md:py-section-gap px-margin-mobile md:px-margin-desktop bg-transparent md:bg-surface-container-highest rounded-none md:rounded-[4rem] overflow-hidden" id="services">
+<div class="max-w-container-max mx-auto text-center">
+  <h2 class="font-display-lg mb-6 md:mb-24 reveal">Intelligence Services</h2>
+  
+  <!-- MOBILE VIEW ONLY: Gradient Cards Snap Slider -->
+  <div class="block md:hidden">
+    <div class="flex flex-row overflow-x-auto no-scrollbar snap-x snap-mandatory gap-6 max-w-full px-6 py-6 -mx-6">
+      <!-- Card 1: Data Analysis -->
+      <div class="floating-bubble flex-shrink-0 w-64 h-48 rounded-[2rem] bg-gradient-to-br from-[#1e1b4b] to-[#3b82f6] p-6 relative overflow-hidden snap-center flex flex-col justify-between text-left shadow-none reveal" style="animation-delay: 0.1s;">
+        <div class="z-10 space-y-2">
+          <span class="font-display-lg text-lg font-black text-white tracking-tight uppercase block">Data Analysis</span>
+          <p class="text-xs text-white/85 leading-relaxed">Decoding complex datasets into actionable business narratives and strategic roadmaps.</p>
+        </div>
+        <div class="absolute bottom-[-20px] right-[-20px] text-white/15 z-0">
+          <span class="material-symbols-outlined text-[100px] transform -rotate-12 select-none pointer-events-none">insights</span>
+        </div>
+      </div>
+
+      <!-- Card 2: BI Reporting -->
+      <div class="floating-bubble flex-shrink-0 w-64 h-48 rounded-[2rem] bg-gradient-to-br from-[#2e1065] to-[#8b5cf6] p-6 relative overflow-hidden snap-center flex flex-col justify-between text-left shadow-none reveal delay-100" style="animation-delay: 0.4s;">
+        <div class="z-10 space-y-2">
+          <span class="font-display-lg text-lg font-black text-white tracking-tight uppercase block">BI Reporting</span>
+          <p class="text-xs text-white/85 leading-relaxed">High-fidelity interactive dashboards using Power BI and Tableau for executive decision-making.</p>
+        </div>
+        <div class="absolute bottom-[-20px] right-[-20px] text-white/15 z-0">
+          <span class="material-symbols-outlined text-[100px] transform -rotate-12 select-none pointer-events-none">monitoring</span>
+        </div>
+      </div>
+
+      <!-- Card 3: ML Automation -->
+      <div class="floating-bubble flex-shrink-0 w-64 h-48 rounded-[2rem] bg-gradient-to-br from-[#064e3b] to-[#10b981] p-6 relative overflow-hidden snap-center flex flex-col justify-between text-left shadow-none reveal delay-200" style="animation-delay: 0.7s;">
+        <div class="z-10 space-y-2">
+          <span class="font-display-lg text-lg font-black text-white tracking-tight uppercase block">ML Automation</span>
+          <p class="text-xs text-white/85 leading-relaxed">Custom Python scripts and machine learning pipelines to automate repetitive analytical tasks.</p>
+        </div>
+        <div class="absolute bottom-[-20px] right-[-20px] text-white/15 z-0">
+          <span class="material-symbols-outlined text-[100px] transform -rotate-12 select-none pointer-events-none">smart_toy</span>
+        </div>
+      </div>
+
+      <!-- Invisible spacer to preserve right margin on mobile scroll -->
+      <div class="w-6 flex-shrink-0"></div>
+    </div>
+  </div>
+
+  <!-- LAPTOP/DESKTOP VIEW ONLY: Original Glass Card Grid -->
+  <div class="hidden md:grid md:grid-cols-3 gap-12">
+    <div class="glass-panel p-12 rounded-[3rem] border border-white/50 text-center perspective-card reveal">
+      <span class="material-symbols-outlined text-6xl text-primary mb-8">insights</span>
+      <h4 class="font-headline-lg text-3xl mb-6">Data Analysis</h4>
+      <p class="font-body-md text-base text-on-surface-variant">Decoding complex datasets into actionable business narratives and strategic roadmaps.</p>
+    </div>
+    <div class="glass-panel p-12 rounded-[3rem] border border-white/50 text-center perspective-card reveal delay-100">
+      <span class="material-symbols-outlined text-6xl text-secondary mb-8">monitoring</span>
+      <h4 class="font-headline-lg text-3xl mb-6">BI Reporting</h4>
+      <p class="font-body-md text-base text-on-surface-variant">High-fidelity interactive dashboards using Power BI and Tableau for executive decision-making.</p>
+    </div>
+    <div class="glass-panel p-12 rounded-[3rem] border border-white/50 text-center perspective-card reveal delay-200">
+      <span class="material-symbols-outlined text-6xl text-tertiary mb-8">smart_toy</span>
+      <h4 class="font-headline-lg text-3xl mb-6">ML Automation</h4>
+      <p class="font-body-md text-base text-on-surface-variant">Custom Python scripts and machine learning pipelines to automate repetitive analytical tasks.</p>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- 12. Testimonials -->
+<section class="pt-6 pb-16 md:py-section-gap px-margin-mobile md:px-margin-desktop">
+<div class="max-w-4xl mx-auto text-center reveal">
+<span class="font-label-caps text-primary mb-6 md:mb-8 block">CLIENT FEEDBACK</span>
+<div class="relative px-4 md:px-0">
+<span class="material-symbols-outlined text-6xl md:text-8xl text-outline-variant/30 absolute -top-8 md:-top-12 -left-2 md:-left-12">format_quote</span>
+<p class="font-headline-lg text-xl sm:text-2xl md:text-4xl leading-relaxed italic mb-8 md:mb-12">"Manoj transformed our raw logistics data into a predictive powerhouse. His ability to blend deep analysis with intuitive visualization is unparalleled in the industry."</p>
+<div class="flex flex-col items-center">
+<div class="w-16 h-16 md:w-20 md:h-20 rounded-full bg-primary/10 flex items-center justify-center mb-4 border border-primary/25 text-primary">
+<span class="material-symbols-outlined text-3xl md:text-4xl" style="font-variation-settings: 'FILL' 1">person</span>
+</div>
+<h5 class="font-headline-lg text-lg md:text-xl">Suresh Kumar</h5>
+<p class="font-label-caps text-xs text-on-surface-variant">CTO, Logistics Alpha</p>
+</div>
+</div>
+</div>
+</section>
+
+<!-- 13. Blog/Insights -->
+<section class="py-16 md:py-section-gap px-margin-mobile md:px-margin-desktop bg-surface-container-low">
+<div class="max-w-container-max mx-auto">
+<div class="flex justify-between items-end mb-12 md:mb-24 reveal">
+<h2 class="font-display-lg text-3xl md:text-5xl">Data Insights.</h2>
+<button class="font-label-caps text-primary border-b border-primary mb-2 text-xs md:text-sm">ALL ARTICLES</button>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-12">
+<article class="glass-panel rounded-[2rem] overflow-hidden border border-outline-variant group reveal">
+<div class="h-48 sm:h-56 md:h-64 overflow-hidden">
+<img alt="The Future of AI in Legal Tech" class="w-full h-full object-cover group-hover:scale-110 transition-all duration-700" src="legal-ai-blog.jpg"/>
+</div>
+<div class="p-6 md:p-10">
+<span class="font-label-caps text-[10px] md:text-xs text-on-surface-variant block mb-3 md:mb-4">APR 2024 • DATA SCIENCE</span>
+<h4 class="font-headline-lg text-xl md:text-2xl mb-3 md:mb-4 group-hover:text-primary transition-colors">The Future of AI in Legal Tech</h4>
+<p class="font-body-md text-xs md:text-sm text-on-surface-variant">How LLMs are revolutionizing contract management systems globally.</p>
+</div>
+</article>
+<!-- More articles can be added here -->
+</div>
+</div>
+</section>
+
+<!-- 13b. FAQ Section -->
+<section class="py-16 md:py-section-gap px-margin-mobile md:px-margin-desktop animated-gradient-bg" id="faq">
+  <div class="max-w-4xl mx-auto">
+    <div class="text-center mb-12 md:mb-20 reveal">
+      <span class="font-label-caps text-primary tracking-[0.2em] mb-4 block">KNOWLEDGE BASE</span>
+      <h2 class="font-display-lg text-3xl md:text-5xl lg:text-6xl leading-tight">Frequently Asked Questions.</h2>
+    </div>
+    
+    <div class="space-y-4 md:space-y-6 reveal px-2 md:px-0">
+      <!-- FAQ Item 1 -->
+      <details class="group border-b border-outline-variant/60 py-4 md:py-6 text-left cursor-pointer transition-all duration-300">
+        <summary class="flex justify-between items-center font-headline-lg text-base sm:text-lg md:text-2xl font-bold list-none group-open:text-primary transition-colors">
+          <span>How do you ensure data accuracy in your analytical models?</span>
+          <span class="material-symbols-outlined transition-transform duration-300 group-open:rotate-180 text-primary">keyboard_arrow_down</span>
+        </summary>
+        <div class="mt-3 md:mt-4 font-body-md text-on-surface-variant leading-relaxed text-xs md:text-base">
+          I apply rigorous ETL pipelines using Python (Pandas/NumPy) for automated outlier detection, missing value treatment, and structural validation. Every dataset undergoes check-sum validations against primary database sources (SQL Server/MySQL) before profiling.
+        </div>
+      </details>
+
+      <!-- FAQ Item 2 -->
+      <details class="group border-b border-outline-variant/60 py-4 md:py-6 text-left cursor-pointer transition-all duration-300">
+        <summary class="flex justify-between items-center font-headline-lg text-base sm:text-lg md:text-2xl font-bold list-none group-open:text-primary transition-colors">
+          <span>What is your experience in building Business Intelligence solutions?</span>
+          <span class="material-symbols-outlined transition-transform duration-300 group-open:rotate-180 text-primary">keyboard_arrow_down</span>
+        </summary>
+        <div class="mt-3 md:mt-4 font-body-md text-on-surface-variant leading-relaxed text-xs md:text-base">
+          I specialize in building end-to-end BI reports. At Jeyachandran Textiles, I standardized transactional metrics for 8,000+ sales records. I design Power BI & Tableau dashboards focusing heavily on UX/UI, using clean DAX measures and organized star-schema data modeling for optimal performance.
+        </div>
+      </details>
+
+      <!-- FAQ Item 3 -->
+      <details class="group border-b border-outline-variant/60 py-4 md:py-6 text-left cursor-pointer transition-all duration-300">
+        <summary class="flex justify-between items-center font-headline-lg text-base sm:text-lg md:text-2xl font-bold list-none group-open:text-primary transition-colors">
+          <span>How do you integrate AI / GenAI inside your data projects?</span>
+          <span class="material-symbols-outlined transition-transform duration-300 group-open:rotate-180 text-primary">keyboard_arrow_down</span>
+        </summary>
+        <div class="mt-3 md:mt-4 font-body-md text-on-surface-variant leading-relaxed text-xs md:text-base">
+          I build GenAI-integrated pipelines, such as the Contract Analysis &amp; Risk Assessment Bot on GitHub, where I leverage LLMs and NLP to automate clause extraction and risk scoring. I also use GenAI for automating data transformation code and generating synthetic datasets for testing.
+        </div>
+      </details>
+
+      <!-- FAQ Item 4 -->
+      <details class="group border-b border-outline-variant/60 py-4 md:py-6 text-left cursor-pointer transition-all duration-300">
+        <summary class="flex justify-between items-center font-headline-lg text-base sm:text-lg md:text-2xl font-bold list-none group-open:text-primary transition-colors">
+          <span>Are you open to remote roles or contract assignments?</span>
+          <span class="material-symbols-outlined transition-transform duration-300 group-open:rotate-180 text-primary">keyboard_arrow_down</span>
+        </summary>
+        <div class="mt-3 md:mt-4 font-body-md text-on-surface-variant leading-relaxed text-xs md:text-base">
+          Yes! I am actively looking for full-time Data Analyst and BI Engineer roles (remote, hybrid, or on-site in Chennai/Bangalore). I am also open to freelance dashboard designing and database consulting contracts.
+        </div>
+      </details>
+    </div>
+  </div>
+</section>
+
+<!-- 14. Contact Section -->
+<section class="py-16 md:py-section-gap px-margin-mobile md:px-margin-desktop" id="contact">
+<div class="max-w-6xl mx-auto glass-panel p-6 sm:p-12 md:p-24 rounded-[2rem] md:rounded-[4rem] text-center gradient-border-animated relative overflow-hidden reveal">
+<div class="absolute top-0 right-0 w-96 h-96 bg-primary/10 blur-[120px] rounded-full -translate-y-1/2 translate-x-1/2"></div>
+<h2 class="font-display-lg text-3xl sm:text-5xl md:text-7xl lg:text-8xl mb-8 md:mb-12 relative z-10 leading-tight">Let's build something intelligent.</h2>
+<p class="font-body-lg text-sm sm:text-base md:text-lg text-on-surface-variant mb-3 md:mb-4 max-w-2xl mx-auto relative z-10">Currently open for Data Analyst and BI Engineer roles. Chennai, Tamil Nadu.</p>
+<p class="font-body-md text-xs sm:text-sm md:text-base text-primary mb-10 md:mb-16 max-w-2xl mx-auto relative z-10">📞 8610006544 &nbsp;|&nbsp; ✉️ manoj2104s@gmail.com</p>
+<div class="flex justify-center gap-4 sm:gap-6 md:gap-10 flex-wrap relative z-10 mb-10 md:mb-20">
+<a class="w-14 h-14 sm:w-20 sm:h-20 glass-panel rounded-full flex items-center justify-center text-primary hover:bg-primary hover:text-white transition-all magnetic-btn" href="https://linkedin.com/in/manoj-2103s" target="_blank" title="LinkedIn">
+<span class="material-symbols-outlined text-2xl sm:text-3xl">link</span>
+</a>
+<a class="w-14 h-14 sm:w-20 sm:h-20 glass-panel rounded-full flex items-center justify-center text-primary hover:bg-primary hover:text-white transition-all magnetic-btn" href="mailto:manoj2104s@gmail.com" title="Email">
+<span class="material-symbols-outlined text-2xl sm:text-3xl">alternate_email</span>
+</a>
+<a class="w-14 h-14 sm:w-20 sm:h-20 glass-panel rounded-full flex items-center justify-center text-primary hover:bg-primary hover:text-white transition-all magnetic-btn" href="https://github.com/Manoj2104" target="_blank" title="GitHub">
+<span class="material-symbols-outlined text-2xl sm:text-3xl">code</span>
+</a>
+<a class="w-14 h-14 sm:w-20 sm:h-20 glass-panel rounded-full flex items-center justify-center text-primary hover:bg-primary hover:text-white transition-all magnetic-btn" href="https://drive.google.com/file/d/1kz0B0AVTH-9gphl8QyWILeR9OwJeVmdi/view?usp=sharing" target="_blank" title="Resume">
+<span class="material-symbols-outlined text-2xl sm:text-3xl">description</span>
+</a>
+</div>
+<a href="mailto:manoj2104s@gmail.com" class="px-8 py-4 text-sm sm:text-base md:px-16 md:py-6 md:text-xl bg-primary text-on-primary rounded-full font-label-caps shadow-2xl hover:-translate-y-2 transition-all hover:shadow-primary/40 relative z-10 magnetic-btn inline-block">GET IN TOUCH</a>
+</div>
+</section>
+</main>
+<!-- 15. Enhanced Footer -->
+<footer class="bg-surface-container-lowest border-t border-outline-variant pt-16 md:pt-32 pb-8 md:pb-16 px-margin-mobile md:px-margin-desktop overflow-hidden">
+<div class="max-w-container-max mx-auto">
+<div class="flex flex-col md:flex-row justify-between items-center gap-8 md:gap-16 mb-12 md:mb-24">
+<div class="text-center md:text-left">
+<span class="font-display-lg text-3xl md:text-4xl block text-primary mb-3 md:mb-4">MANOJ S</span>
+<p class="font-label-caps text-xs md:text-sm text-on-surface-variant tracking-[0.3em]">DATA INTELLIGENCE STUDIO</p>
+</div>
+<div class="flex gap-6 sm:gap-12 flex-wrap justify-center">
+<a class="font-label-caps text-xs md:text-sm hover:text-primary transition-colors" href="https://linkedin.com/in/manoj-2103s" target="_blank">LINKEDIN</a>
+<a class="font-label-caps text-xs md:text-sm hover:text-primary transition-colors" href="https://github.com/Manoj2104" target="_blank">GITHUB</a>
+<a class="font-label-caps text-xs md:text-sm hover:text-primary transition-colors" href="mailto:manoj2104s@gmail.com">EMAIL</a>
+</div>
+</div>
+<div class="flex flex-col md:flex-row justify-between items-center border-t border-outline-variant pt-6 md:pt-12 gap-4">
+<p class="font-label-caps text-[9px] md:text-[10px] text-on-surface-variant/60 uppercase text-center md:text-left">© 2024 CINEMATIC DATA PORTFOLIO. CRAFTED WITH PRECISION.</p>
+<div class="flex items-center gap-3">
+<span class="w-2 h-2 bg-green-500 rounded-full animate-pulse"></span>
+<span class="font-label-caps text-[9px] md:text-[10px] text-on-surface-variant/60">GITHUB ACTIVITY PULSE: ACTIVE</span>
+</div>
+</div>
+</div>
+<!-- Animated Footer Wave -->
+<div class="h-16 md:h-24 w-full mt-8 md:mt-16 opacity-10">
+<svg class="w-full h-full" preserveaspectratio="none" viewbox="0 0 1440 320">
+<path d="M0,192L48,197.3C96,203,192,213,288,229.3C384,245,480,267,576,250.7C672,235,768,181,864,181.3C960,181,1056,235,1152,234.7C1248,235,1344,181,1392,154.7L1440,128L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z" fill="#4f46e5" fill-opacity="1"></path>
+</svg>
+</div>
+</footer>
+<script>
+        // Custom Cursor - smooth lerp
+        const cursor = document.getElementById('cursor');
+        let mouseX = 0, mouseY = 0, curX = 0, curY = 0;
+        document.addEventListener('mousemove', (e) => {
+            mouseX = e.clientX; mouseY = e.clientY;
+        });
+        function animateCursor() {
+            curX += (mouseX - curX) * 0.28;
+            curY += (mouseY - curY) * 0.28;
+            cursor.style.left = curX + 'px';
+            cursor.style.top = curY + 'px';
+            requestAnimationFrame(animateCursor);
+        }
+        animateCursor();
+
+        document.querySelectorAll('a, button, .perspective-card, .glass-panel, .gh-card').forEach(el => {
+            el.addEventListener('mouseenter', () => {
+                cursor.style.transform = 'scale(2.5)';
+                cursor.style.backgroundColor = 'rgba(79, 70, 229, 0.05)';
+            });
+            el.addEventListener('mouseleave', () => {
+                cursor.style.transform = 'scale(1)';
+                cursor.style.backgroundColor = 'rgba(79, 70, 229, 0.15)';
+            });
+        });
+
+        // Intersection Observer for ALL reveal types with stagger
+        const revealObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('active');
+                    revealObserver.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+
+        document.querySelectorAll('.reveal, .reveal-left, .reveal-right, .reveal-scale').forEach((el, i) => {
+            revealObserver.observe(el);
+        });
+
+        // Auto-stagger siblings in same grid/flex container
+        document.querySelectorAll('.grid, .flex-wrap').forEach(container => {
+            container.querySelectorAll(':scope > .reveal').forEach((child, idx) => {
+                if (!child.classList.contains('delay-100') &&
+                    !child.classList.contains('delay-200') &&
+                    !child.classList.contains('delay-300')) {
+                    child.style.transitionDelay = (idx * 0.08) + 's';
+                }
+            });
+        });
+
+        // Magnetic Buttons
+        const magneticBtns = document.querySelectorAll('.magnetic-btn');
+        magneticBtns.forEach(btn => {
+            btn.addEventListener('mousemove', (e) => {
+                const rect = btn.getBoundingClientRect();
+                const x = e.clientX - rect.left - rect.width / 2;
+                const y = e.clientY - rect.top - rect.height / 2;
+                btn.style.transform = `translate(${x * 0.4}px, ${y * 0.4}px)`;
+            });
+            btn.addEventListener('mouseleave', () => {
+                btn.style.transform = `translate(0, 0)`;
+            });
+        });
+
+        // Stats Counter Animation
+        const counters = document.querySelectorAll('.counter');
+        const countObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    const target = +entry.target.getAttribute('data-target');
+                    let count = 0;
+                    const updateCount = () => {
+                        const increment = target / 50;
+                        if (count < target) {
+                            count += increment;
+                            entry.target.innerText = Math.ceil(count);
+                            setTimeout(updateCount, 30);
+                        } else {
+                            entry.target.innerText = target;
+                        }
+                    };
+                    updateCount();
+                    countObserver.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.5 });
+
+        counters.forEach(counter => countObserver.observe(counter));
+
+        // Navbar Scroll Effect - fix text color on scroll
+        const nav = document.getElementById('main-nav');
+        const navLinks = nav.querySelectorAll('a');
+        const navLogo = nav.querySelector('span');
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 80) {
+                nav.classList.add('bg-white/90', 'backdrop-blur-xl', 'border-b', 'border-outline-variant/30', 'shadow-sm');
+                nav.classList.remove('bg-transparent');
+                navLinks.forEach(a => { a.classList.remove('text-white'); a.classList.add('text-on-surface-variant'); });
+                navLogo.classList.remove('text-white'); navLogo.classList.add('text-on-surface');
+            } else {
+                nav.classList.remove('bg-white/90', 'backdrop-blur-xl', 'border-b', 'border-outline-variant/30', 'shadow-sm');
+                nav.classList.add('bg-transparent');
+                navLinks.forEach(a => { a.classList.add('text-white'); a.classList.remove('text-on-surface-variant'); });
+                navLogo.classList.add('text-white'); navLogo.classList.remove('text-on-surface');
+            }
+        });
+
+        // Perspective Card Hover Effect
+        document.querySelectorAll('.perspective-card').forEach(card => {
+            card.addEventListener('mousemove', (e) => {
+                const rect = card.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                const xc = rect.width / 2;
+                const yc = rect.height / 2;
+                const dx = x - xc;
+                const dy = y - yc;
+                card.style.transform = `perspective(2000px) rotateY(${dx / 30}deg) rotateX(${-dy / 30}deg) scale3d(1.02, 1.02, 1.02)`;
+            });
+            card.addEventListener('mouseleave', () => {
+                card.style.transform = 'perspective(2000px) rotateY(0deg) rotateX(0deg) scale3d(1, 1, 1)';
+            });
+        });
+    </script>
+</body></html>
